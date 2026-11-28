@@ -1258,6 +1258,23 @@ export const STRUCTURAL_MIGRATIONS_BY_VERSION = {
     ...addEach([...EPISTEMOLOGY, 'The Nature of Knowledge', 'Skepticism'], ["Xenophanes' Skepticism"]),
     ...addEach([...PHILOSOPHY, 'Philosophy of Science'], ['Idea of Progress']),
   ],
+  38: [
+    // Parmenides's named ideas, stored directly like migration 37's, and
+    // cross-listed under their Philosophy categories like migration 34's.
+    ...addEachToEveryCopy([...PRE_SOCRATIC, 'Italian School (6th c BC - 5th c BC)', 'Eleatic School (5th c BC)', 'Parmenides of Elea (515 BC)'], [
+      'Identity of Thinking and Being',
+      'Ex Nihilo Nihil Fit',
+      'Parmenidean Monism',
+      'Way of Truth',
+      'Way of Opinion',
+      'Parmenidean Sphere',
+    ]),
+    ...addEach([...ONTOLOGY, 'Being'], ['Identity of Thinking and Being', 'Parmenidean Sphere']),
+    ...addEach([...METAPHYSICS, 'Causality'], ['Ex Nihilo Nihil Fit']),
+    ...addEach([...ONTOLOGY, 'The Problem of the One and the Many', 'Monism'], ['Parmenidean Monism']),
+    ...addEach([...EPISTEMOLOGY, 'Sources of Knowledge', 'Rationalism'], ['Way of Truth']),
+    ...addEach([...EPISTEMOLOGY, 'The Nature of Knowledge', 'Belief'], ['Way of Opinion']),
+  ],
 }
 
 // Each entry rewrites a stored summary on a node with `label` only while it
