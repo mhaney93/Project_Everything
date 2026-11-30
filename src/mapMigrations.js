@@ -1275,6 +1275,20 @@ export const STRUCTURAL_MIGRATIONS_BY_VERSION = {
     ...addEach([...EPISTEMOLOGY, 'Sources of Knowledge', 'Rationalism'], ['Way of Truth']),
     ...addEach([...EPISTEMOLOGY, 'The Nature of Knowledge', 'Belief'], ['Way of Opinion']),
   ],
+  39: [
+    // Zeno's named ideas, grouped like migration 35's, and cross-listed under
+    // their Philosophy categories like migration 34's.
+    ...groupNamedIdeas([...PRE_SOCRATIC, 'Italian School (6th c BC - 5th c BC)', 'Eleatic School (5th c BC)', 'Zeno of Elea (495 BC - 430 BC)'], [
+      ['Motion|zeno', ['Achilles and the Tortoise', 'Arrow Paradox', 'Dichotomy Paradox', 'Stadium Paradox']],
+      ['Many Things|zeno', ['Millet Seed Paradox', 'Paradox of Place', 'Paradoxes of Plurality', "Zeno's Paradoxes"]],
+    ]),
+    ...addEach(METAPHYSICS, ['Space']),
+    ...addEach([...PHILOSOPHY, 'Philosophy of Logic', 'Paradoxes'], ["Zeno's Paradoxes", 'Dichotomy Paradox', 'Achilles and the Tortoise', 'Arrow Paradox', 'Stadium Paradox', 'Paradoxes of Plurality', 'Paradox of Place', 'Millet Seed Paradox']),
+    ...addEach([...ONTOLOGY, 'Process and Change'], ["Zeno's Paradoxes", 'Dichotomy Paradox', 'Achilles and the Tortoise', 'Arrow Paradox', 'Stadium Paradox']),
+    ...addEach([...ONTOLOGY, 'The Problem of the One and the Many'], ['Paradoxes of Plurality']),
+    ...addEach([...METAPHYSICS, 'Space'], ['Paradox of Place']),
+    ...addEach([...EPISTEMOLOGY, 'Sources of Knowledge', 'Perception'], ['Millet Seed Paradox']),
+  ],
 }
 
 // Each entry rewrites a stored summary on a node with `label` only while it
