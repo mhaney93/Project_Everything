@@ -2556,7 +2556,7 @@ test('migration 13 adds the four Pre-Socratics to their schools in the built-in 
   for (const { add, under } of STRUCTURAL_MIGRATIONS_BY_VERSION[13]) {
     for (let i = 1; i < under.length; i++) assert.ok(TOPIC_SUBDIVISIONS[under[i - 1]].includes(under[i]), `${under[i - 1]} > ${under[i]}`)
     assert.ok(TOPIC_SUBDIVISIONS[under.at(-1)].includes(add), `${under.at(-1)} > ${add}`)
-    // A philosopher later given named ideas (Archelaus, Diogenes, Philolaus, Xenophanes and Parmenides, migrations 30, 31, 33, 37 and 38) has those as children.
+    // A philosopher later given named ideas (Archelaus, Diogenes, Philolaus, Xenophanes, Parmenides and Zeno, migrations 30, 31, 33, 37, 38 and 39) has those as children.
     if (!IDEA_PHILOSOPHERS.includes(add)) assert.equal(TOPIC_SUBDIVISIONS[add].length, 0)
     assert.ok(appSummary(add), `${add} has no summary`)
   }
@@ -3206,9 +3206,10 @@ const PHILOLAUS = 'Philolaus (~470 BC - ~385 BC)'
 const PYTHAGORAS = 'Pythagoras of Samos (570 BC - 495 BC)'
 const XENOPHANES = 'Xenophanes (~565 BC - 478 BC)'
 const PARMENIDES = 'Parmenides of Elea (515 BC)'
+const ZENO = 'Zeno of Elea (495 BC - 430 BC)'
 const IDEA_PHILOSOPHERS = [
   ...NAMED_IDEA_PHILOSOPHERS.map(([, label]) => label),
-  XUNZI, DONG, MOZI, HUI_SHI, GONGSUN_LONG, SHANG_YANG, HAN_FEI, LI_SI, THALES, ZIZEK, ANAXIMANDER, ANAXIMENES, HERACLITUS, ARCHELAUS, DIOGENES_A, PHILOLAUS, PYTHAGORAS, XENOPHANES, PARMENIDES,
+  XUNZI, DONG, MOZI, HUI_SHI, GONGSUN_LONG, SHANG_YANG, HAN_FEI, LI_SI, THALES, ZIZEK, ANAXIMANDER, ANAXIMENES, HERACLITUS, ARCHELAUS, DIOGENES_A, PHILOLAUS, PYTHAGORAS, XENOPHANES, PARMENIDES, ZENO,
 ]
 const shortName = (label) => label.replace(/ \(.*$/, '').replace(/^Hanfeizi$/, 'Han Fei')
 
@@ -3747,13 +3748,13 @@ const PHILOSOPHERS_WITH_IDEAS = [
   'Hui Shi (c. 370 BC - c. 310 BC)', 'Gongsun Long (c. 320 BC - c. 250 BC)', 'Shang Yang (390 BC - 338 BC)', 'Hanfeizi (Han Fei) (280 BC - 233 BC)',
   'Li Si (280 BC - 208 BC)', 'Thales of Miletus (~624 BC - ~545 BC)', 'Anaximander of Miletus (610 BC - 546 BC)', 'Anaximenes of Miletus (545 BC)',
   'Heraclitus of Ephesus (535 BC - 475 BC)', 'Archelaus (~450 BC)', 'Diogenes of Apollonia (~440 BC)', 'Philolaus (~470 BC - ~385 BC)',
-  'Pythagoras of Samos (570 BC - 495 BC)', 'Xenophanes (~565 BC - 478 BC)', 'Parmenides of Elea (515 BC)', 'Slavoj Žižek (1949-present)',
+  'Pythagoras of Samos (570 BC - 495 BC)', 'Xenophanes (~565 BC - 478 BC)', 'Parmenides of Elea (515 BC)', 'Zeno of Elea (495 BC - 430 BC)', 'Slavoj Žižek (1949-present)',
 ]
 
 test('every philosopher\'s named idea is also listed under a Philosophy category, except those with no philosophy in them', () => {
   const uncategorized = ['Thales\'s Theorem', 'Sha Qiu Zhi Mou', 'Pythagorean Theorem']
   const ideas = PHILOSOPHERS_WITH_IDEAS.flatMap(namedIdeasOf)
-  assert.equal(ideas.length, 207)
+  assert.equal(ideas.length, 215)
   for (const idea of ideas) {
     if (uncategorized.includes(idea)) assert.ok(!PHILOSOPHY_LABELS_OUTSIDE_HOP.has(idea), idea)
     else assert.ok(PHILOSOPHY_LABELS_OUTSIDE_HOP.has(idea), `${idea} has no Philosophy category`)
@@ -4089,5 +4090,45 @@ test('a map saved before Parmenides\'s named ideas stores all 6 under him on loa
     assert.equal(child.isCustom, undefined, child.label)
     assert.equal(child.hidden, true, child.label)
   }
+  assert.equal(normalize(nodes, appSummary).changed, false)
+})
+
+// Migration 39: Zeno's named ideas, grouped and cross-listed.
+test('Zeno lists 8 named ideas, each with a summary that does not name him', () => {
+  const ideas = namedIdeasOf(ZENO)
+  assert.equal(ideas.length, 8)
+  for (const idea of ideas) {
+    assert.ok(appSummary(idea), `${idea} has no summary`)
+    assert.ok(!appSummary(idea).includes('Zeno'), `${idea} names Zeno`)
+  }
+})
+
+test('migration 39 adds only real taxonomy edges, and each new category has a summary', () => {
+  for (const { add, under } of STRUCTURAL_MIGRATIONS_BY_VERSION[39].filter((m) => m.add)) {
+    for (let i = 1; i < under.length; i++) assert.ok(TOPIC_SUBDIVISIONS[under[i - 1]].includes(under[i]), `${under[i - 1]} > ${under[i]}`)
+    assert.ok(TOPIC_SUBDIVISIONS[under.at(-1)].includes(add), `${under.at(-1)} > ${add}`)
+    assert.ok(appSummary(add), `${add} has no summary`)
+  }
+})
+
+test('a map saved before Zeno\'s named ideas stores all 8 under his subcategories on load, once', () => {
+  const before = buildMap([HOP, [
+    ['Ancient Western Philosophy (6th c BC - 5th c AD)', [
+      ['Ancient Greek Philosophy (6th c BC - 1st c BC)', [
+        ['Pre-Socratic Philosophy (6th c BC - 5th c BC)', [
+          ['Italian School (6th c BC - 5th c BC)', [['Eleatic School (5th c BC)', [[ZENO]]]]],
+        ]],
+      ]],
+    ]],
+  ]])
+  const { nodes, changed } = normalize(before, appSummary)
+  assert.equal(changed, true)
+  const zeno = philosopherIn(nodes, ZENO)
+  assert.deepEqual(childLabels(nodes, zeno), [...TOPIC_SUBDIVISIONS[ZENO]])
+  for (const sub of nodes.filter((n) => n.parentId === zeno.id)) {
+    assert.equal(sub.hidden, true, sub.label)
+    assert.deepEqual(childLabels(nodes, sub), [...TOPIC_SUBDIVISIONS[sub.label]])
+  }
+  assert.deepEqual(ideaLabels(nodes, zeno).sort(), namedIdeasOf(ZENO).sort())
   assert.equal(normalize(nodes, appSummary).changed, false)
 })
