@@ -2607,11 +2607,12 @@ test('production map 7 keeps one copy of each duplicated node', () => {
   const childrenOf = (id) => nodes.filter((n) => n.parentId === id).map((n) => n.id).sort((a, b) => a - b)
 
   for (const id of DEDUPE_REMOVED) assert.equal(node(id), undefined, byId.get(id).label)
-  // The only new nodes are built-in ones migrations 34 and 36 add under
-  // Philosophy, Computer Science and Mathematics, each where the taxonomy lists it.
+  // The only new nodes are built-in ones migrations 34, 36 and 40 add under
+  // Philosophy, Computer Science, Mathematics and the Late Modern Period, each
+  // where the taxonomy lists it.
   const added = nodes.filter((n) => !byId.has(n.id))
   for (const n of added) {
-    assert.ok(/ > (Philosophy|Computer Science|Mathematics) > /.test(pathOf(nodes, n)), pathOf(nodes, n))
+    assert.ok(/ > (Philosophy|Computer Science|Mathematics|Late Modern Period \(1789 - 1945\)) > /.test(pathOf(nodes, n)), pathOf(nodes, n))
     assert.ok(TOPIC_SUBDIVISIONS[nodes.find((p) => p.id === n.parentId).label].includes(n.label), pathOf(nodes, n))
   }
   assert.equal(nodes.length - added.length, before.length - DEDUPE_REMOVED.length)
@@ -4181,4 +4182,30 @@ test('label migrations 5 and 6 split Insurance and Optical Cusp and space date r
 test('no built-in label writes a year range without spaces', () => {
   const labels = new Set([...Object.keys(TOPIC_SUBDIVISIONS), ...Object.values(TOPIC_SUBDIVISIONS).flat(), ...Object.keys(BUILT_IN_SUMMARIES)])
   assert.deepEqual([...labels].filter((label) => /\((c\. |~)?\d{2,4}-\d{2,4}\)$/.test(label)), [])
+})
+
+// Migration 40: the American Civil War under America (1789 - 1945), and
+// Kennedy's 1957 Algeria speech under the Algerian War of Independence.
+test('the American Civil War section is one tree with a summary on every node', () => {
+  const walk = (label) => [label, ...(TOPIC_SUBDIVISIONS[label] || []).flatMap(walk)]
+  const labels = [...walk('America (1789 - 1945)'), "Kennedy's Algeria Speech (1957)"]
+  for (const label of labels) {
+    const parents = Object.keys(TOPIC_SUBDIVISIONS).filter((k) => TOPIC_SUBDIVISIONS[k].includes(label))
+    assert.equal(parents.length, 1, label)
+    assert.ok(appSummary(label), label)
+    assert.ok((TOPIC_SUBDIVISIONS[label] || []).length <= 6, label)
+  }
+  assert.deepEqual([...TOPIC_SUBDIVISIONS['Algerian War of Independence (1954 - 1962)']], ["Kennedy's Algeria Speech (1957)"])
+  for (const { add, under } of STRUCTURAL_MIGRATIONS_BY_VERSION[40]) assert.ok(TOPIC_SUBDIVISIONS[under.at(-1)].includes(add))
+})
+
+test('a map saved before the American Civil War stores America (1789 - 1945) in the Late Modern Period on load, once', () => {
+  const before = buildMap(['Everything', [['Humanities', [['History', [['Modern Era (1453 - present)', [['Late Modern Period (1789 - 1945)', [['Age of Revolutions (1774 - 1849)']]]]]]]]]]])
+  const { nodes, changed } = normalize(before, appSummary)
+  assert.equal(changed, true)
+  const late = nodes.find((n) => n.label === 'Late Modern Period (1789 - 1945)')
+  const america = nodes.filter((n) => n.label === 'America (1789 - 1945)')
+  assert.equal(america.length, 1)
+  assert.equal(america[0].parentId, late.id)
+  assert.equal(normalize(nodes, appSummary).changed, false)
 })
