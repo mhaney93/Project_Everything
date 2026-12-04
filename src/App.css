@@ -981,6 +981,12 @@ input.node-label-edit {
   white-space: pre-wrap;
 }
 
+.panel-summary a {
+  color: var(--accent);
+  text-decoration: underline;
+  overflow-wrap: anywhere;
+}
+
 .panel-summary.editable {
   cursor: pointer;
   transition: all 0.2s ease;

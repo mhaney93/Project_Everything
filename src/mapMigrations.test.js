@@ -2002,12 +2002,12 @@ const PHENOMENOLOGY = 'Phenomenology (19th c - present)'
 const HERMENEUTICS = 'Hermeneutics (19th c - present)'
 const SHANKARA = 'Adi Shankara (788 AD - 820 AD)'
 const PROCLUS = 'Proclus (412 AD - 485 AD)'
-const HOBBES = 'Thomas Hobbes (1588-1679)'
-const GASSENDI = 'Pierre Gassendi (1592-1655)'
-const GOODMAN = 'Nelson Goodman (1906-1998)'
+const HOBBES = 'Thomas Hobbes (1588 - 1679)'
+const GASSENDI = 'Pierre Gassendi (1592 - 1655)'
+const GOODMAN = 'Nelson Goodman (1906 - 1998)'
 const EPICUREANISM = 'Epicureanism (306 BC - present)'
 const PHILOSOPHY_OF_SCIENCE = 'Philosophy of Science (20th c - present)'
-const GADAMER = 'Hans-Georg Gadamer (1900-2002)'
+const GADAMER = 'Hans-Georg Gadamer (1900 - 2002)'
 const DARSHANA_FOUNDERS = [
   ['Vyasa (1500 BC)', 'Bādarāyaṇa (Vyāsa) (c. 2nd c BC)', 'Early Vedānta (c. 2nd c BC - 8th c AD)'],
   ['Kapila (7th c BC)', 'Kapila (legendary, c. 6th c BC)', 'Sāṃkhya (c. 6th c BC - 16th c AD)'],
@@ -2016,17 +2016,17 @@ const DARSHANA_FOUNDERS = [
   ['Jaimini (6th c BC)', 'Jaimini (c. 2nd c BC)', 'Mīmāṃsā (c. 2nd c BC - present)'],
 ]
 const STALE_PRESENT = [
-  ['Jürgen Habermas (1929-present)', 'Jürgen Habermas (1929-2026)'],
-  ['V. Y. Mudimbe (1941-present)', 'V. Y. Mudimbe (1941-2025)'],
-  ['Paulin J. Hountondji (1942-present)', 'Paulin J. Hountondji (1942-2024)'],
-  ['Li Zehou (1930-present)', 'Li Zehou (1930-2021)'],
+  ['Jürgen Habermas (1929-present)', 'Jürgen Habermas (1929 - 2026)'],
+  ['V. Y. Mudimbe (1941-present)', 'V. Y. Mudimbe (1941 - 2025)'],
+  ['Paulin J. Hountondji (1942-present)', 'Paulin J. Hountondji (1942 - 2024)'],
+  ['Li Zehou (1930-present)', 'Li Zehou (1930 - 2021)'],
 ]
 const NEW_TRADITIONS = [
   'Early Africana Philosophy (c. 24th c BC - 19th c)',
   'Jewish Philosophy (1st c - 21st c)',
   'Byzantine Philosophy (4th c - 15th c)',
   'Korean Philosophy (7th c - 19th c)',
-  'Classical and Medieval Japanese Philosophy (794-1603)',
+  'Classical and Medieval Japanese Philosophy (794 - 1603)',
   'Latin American and Iberian Philosophy (16th c - 21st c)',
 ]
 
@@ -2080,7 +2080,7 @@ test('History of Philosophy gains the six missing traditions in chronological or
   after(NEW_TRADITIONS[3], 'Medieval Western Philosophy (5th c - 15th c)')
   after('Golden Age Islamic Philosophy (8th c - 13th c)', NEW_TRADITIONS[3])
   after(NEW_TRADITIONS[4], MEDIEVAL_INDIAN)
-  after('Edo Japanese Philosophy (1603-1868)', NEW_TRADITIONS[4])
+  after('Edo Japanese Philosophy (1603 - 1868)', NEW_TRADITIONS[4])
   after(NEW_TRADITIONS[5], 'Western Renaissance Philosophy (15th c - 16th c)')
   after(EARLY_MODERN, NEW_TRADITIONS[5])
   for (const tradition of NEW_TRADITIONS) assert.ok(TOPIC_SUBDIVISIONS[tradition].length > 0, tradition)
@@ -2114,7 +2114,7 @@ const storedPhilosophyMap = () => {
         'Plotinus (~204 AD - 270 AD)', 'Porphyry (234 AD - 305 AD)', 'Iamblichus (245 AD - 325 AD)', 'Hypatia of Alexandria (360 AD - 415 AD)', PROCLUS,
       ])]]],
       ['Early Christian Philosophy (150 AD - 500 AD)'],
-      [LATE_NEOPLATONISM, leaves([PROCLUS, 'Damascius (480-550)', 'Simplicius of Cilicia (490-560)', 'Olympiodorus the Younger (5th c - 6th c)'])],
+      [LATE_NEOPLATONISM, leaves([PROCLUS, 'Damascius (480 - 550)', 'Simplicius of Cilicia (490 - 560)', 'Olympiodorus the Younger (5th c - 6th c)'])],
       ['The Transition to Medieval Philosophy (500 AD - 800 AD)'],
     ]],
   ]]
@@ -2122,7 +2122,7 @@ const storedPhilosophyMap = () => {
     ['Early Medieval (5th c - 11th c)'],
     ['Scholasticism (11th c - 17th c)', [
       [NOMINALISM, [
-        ...leaves(['Roscellinus (1050-1125)', 'Peter Abelard (1079-1142)', 'William of Ockham (1287-1347)']),
+        ...leaves(['Roscellinus (1050 - 1125)', 'Peter Abelard (1079 - 1142)', 'William of Ockham (1287 - 1347)']),
         [HOBBES, [], { notes: [{ id: 'note-hobbes', text: 'Leviathan', level: 0 }] }],
         [GASSENDI], [GOODMAN],
       ]],
@@ -2135,11 +2135,11 @@ const storedPhilosophyMap = () => {
     ['Contemporary Political Philosophy (19th c - 21st c)'],
     [ANALYTIC],
     [CONTINENTAL, [
-      [PHENOMENOLOGY, [['Edmund Husserl (1859-1938)']]],
+      [PHENOMENOLOGY, [['Edmund Husserl (1859 - 1938)']]],
       [GADAMER, [], { notes: [{ id: 'note-gadamer', text: 'Truth and Method', level: 0 }] }],
       ['Critical Theory (1920s-present)', [
-        ['Erich Fromm (1900-1980)'],
-        ['The Frankfurt School (1923 - present)', leaves(['Walter Benjamin (1892-1940)', 'Max Horkheimer (1895-1973)', 'Herbert Marcuse (1898-1979)', 'Theodor W. Adorno (1903-1969)', 'Jürgen Habermas (1929-present)'])],
+        ['Erich Fromm (1900 - 1980)'],
+        ['The Frankfurt School (1923 - present)', leaves(['Walter Benjamin (1892 - 1940)', 'Max Horkheimer (1895 - 1973)', 'Herbert Marcuse (1898 - 1979)', 'Theodor W. Adorno (1903 - 1969)', 'Jürgen Habermas (1929-present)'])],
         ['Slavoj Žižek (1949-present)'],
       ]],
       ['Post-structuralism (1960s-present)'],
@@ -2160,7 +2160,7 @@ const storedPhilosophyMap = () => {
     'Ancient Western Philosophy (6th c BC - 5th c AD)': ancient,
     'Medieval Western Philosophy (5th c - 15th c)': medieval,
     'Modern African Philosophy (20th c - 21st c)': ['Modern African Philosophy (20th c - 21st c)', leaves([
-      'Kwasi Wiredu (1931-2022)', 'Sophie Oluwole (1935-2018)', 'V. Y. Mudimbe (1941-present)', 'Paulin J. Hountondji (1942-present)', 'Kwame Anthony Appiah (1954-present)',
+      'Kwasi Wiredu (1931 - 2022)', 'Sophie Oluwole (1935 - 2018)', 'V. Y. Mudimbe (1941-present)', 'Paulin J. Hountondji (1942-present)', 'Kwame Anthony Appiah (1954-present)',
     ])],
     'Contemporary Western Philosophy (19th c - 21st c)': contemporary,
   }
@@ -2265,55 +2265,55 @@ const LOOSE_FIGURE_HOMES = [
   ['Plato (~428 BC - ~347 BC)', 'The Academy (c. 387 BC - 1st c BC)'],
   ['Aristotle (384 BC - 322 BC)', 'Peripatetic School (335 BC - 3rd c AD)'],
   ['Bhartṛhari (c. 5th c AD)', 'Vyākaraṇa/Grammarian School (c. 4th c BC - 18th c AD)'],
-  ['Albertus Magnus (c. 1200-1280)', 'High Scholasticism (13th c - 14th c)'],
-  ['Roger Bacon (c. 1214-1292)', 'High Scholasticism (13th c - 14th c)'],
-  ['Bonaventure (c. 1217-1274)', 'High Scholasticism (13th c - 14th c)'],
-  ['Marsilius of Padua (c. 1275-1342)', 'High Scholasticism (13th c - 14th c)'],
-  ['Al-Ghazali (1058-1111)', 'Kalām (8th c - present)'],
-  ['Al-Kindi (801-873)', 'Falsafa (9th c - 12th c)'],
-  ['Al-Farabi (872-950)', 'Falsafa (9th c - 12th c)'],
-  ['Avicenna (Ibn Sina) (980-1037)', 'Falsafa (9th c - 12th c)'],
-  ['Ibn Bajjah (Avempace) (1085-1138)', 'Falsafa (9th c - 12th c)'],
-  ['Ibn Tufail (1105-1185)', 'Falsafa (9th c - 12th c)'],
-  ['Ibn Rushd (Averroes) (1126-1198)', 'Falsafa (9th c - 12th c)'],
-  ['Abhinavagupta (c. 950-1016)', 'Shaiva Philosophy (9th c - present)'],
-  ['Basava (1131-1167)', 'Shaiva Philosophy (9th c - present)'],
+  ['Albertus Magnus (c. 1200 - 1280)', 'High Scholasticism (13th c - 14th c)'],
+  ['Roger Bacon (c. 1214 - 1292)', 'High Scholasticism (13th c - 14th c)'],
+  ['Bonaventure (c. 1217 - 1274)', 'High Scholasticism (13th c - 14th c)'],
+  ['Marsilius of Padua (c. 1275 - 1342)', 'High Scholasticism (13th c - 14th c)'],
+  ['Al-Ghazali (1058 - 1111)', 'Kalām (8th c - present)'],
+  ['Al-Kindi (801 - 873)', 'Falsafa (9th c - 12th c)'],
+  ['Al-Farabi (872 - 950)', 'Falsafa (9th c - 12th c)'],
+  ['Avicenna (Ibn Sina) (980 - 1037)', 'Falsafa (9th c - 12th c)'],
+  ['Ibn Bajjah (Avempace) (1085 - 1138)', 'Falsafa (9th c - 12th c)'],
+  ['Ibn Tufail (1105 - 1185)', 'Falsafa (9th c - 12th c)'],
+  ['Ibn Rushd (Averroes) (1126 - 1198)', 'Falsafa (9th c - 12th c)'],
+  ['Abhinavagupta (c. 950 - 1016)', 'Shaiva Philosophy (9th c - present)'],
+  ['Basava (1131 - 1167)', 'Shaiva Philosophy (9th c - present)'],
   ['Gangesha Upadhyaya (13th c - 14th c)', 'Nyaya and Vaisheshika (10th c - present)'],
   [GASSENDI, EPICUREANISM],
-  ['Joseph Butler (1692-1752)', 'The Enlightenment (18th c)'],
-  ['Herbert Spencer (1820-1903)', 'Utilitarianism (18th c - present)'],
-  ['Alfred North Whitehead (1861-1947)', 'Process and Life Philosophy (1880s - present)'],
-  ['Bernard Bolzano (1781-1848)', 'Early Analytic Philosophy (1870s - 1930s)'],
-  ['Gottlob Frege (1848-1925)', 'Early Analytic Philosophy (1870s - 1930s)'],
-  ['Bertrand Russell (1872-1970)', 'Early Analytic Philosophy (1870s - 1930s)'],
-  ['G. E. Moore (1873-1958)', 'Early Analytic Philosophy (1870s - 1930s)'],
-  ['Ludwig Wittgenstein (1889-1951)', 'Early Analytic Philosophy (1870s - 1930s)'],
-  ['Rudolf Carnap (1891-1970)', 'Logical Positivism (1920s - 1950s)'],
-  ['Alfred Tarski (1901-1983)', 'Philosophy of Logic and Mathematics (20th c - present)'],
-  ['Kurt Gödel (1906-1978)', 'Philosophy of Logic and Mathematics (20th c - present)'],
+  ['Joseph Butler (1692 - 1752)', 'The Enlightenment (18th c)'],
+  ['Herbert Spencer (1820 - 1903)', 'Utilitarianism (18th c - present)'],
+  ['Alfred North Whitehead (1861 - 1947)', 'Process and Life Philosophy (1880s - present)'],
+  ['Bernard Bolzano (1781 - 1848)', 'Early Analytic Philosophy (1870s - 1930s)'],
+  ['Gottlob Frege (1848 - 1925)', 'Early Analytic Philosophy (1870s - 1930s)'],
+  ['Bertrand Russell (1872 - 1970)', 'Early Analytic Philosophy (1870s - 1930s)'],
+  ['G. E. Moore (1873 - 1958)', 'Early Analytic Philosophy (1870s - 1930s)'],
+  ['Ludwig Wittgenstein (1889 - 1951)', 'Early Analytic Philosophy (1870s - 1930s)'],
+  ['Rudolf Carnap (1891 - 1970)', 'Logical Positivism (1920s - 1950s)'],
+  ['Alfred Tarski (1901 - 1983)', 'Philosophy of Logic and Mathematics (20th c - present)'],
+  ['Kurt Gödel (1906 - 1978)', 'Philosophy of Logic and Mathematics (20th c - present)'],
   [GOODMAN, PHILOSOPHY_OF_SCIENCE],
-  ['P. F. Strawson (1919-2006)', 'Ordinary Language Philosophy (1940s - 1960s)'],
-  ['Willard Van Orman Quine (1908-2000)', 'Philosophy of Language (20th c - present)'],
-  ['Donald Davidson (1917-2003)', 'Philosophy of Language (20th c - present)'],
-  ['Saul Kripke (1940-2022)', 'Philosophy of Language (20th c - present)'],
-  ['David Lewis (1941-2001)', 'Philosophy of Language (20th c - present)'],
-  ['Hilary Putnam (1926-2016)', 'Philosophy of Mind (20th c - present)'],
-  ['Wilfrid Sellars (1912-1989)', 'Analytic Epistemology (20th c - present)'],
-  ['Edmund Gettier (1927-2021)', 'Analytic Epistemology (20th c - present)'],
-  ['Bernard Williams (1929-2003)', 'Analytic Ethics (20th c - present)'],
-  ['Derek Parfit (1942-2017)', 'Analytic Ethics (20th c - present)'],
-  ['Walter Lippmann (1889-1974)', 'Classical Liberalism (17th c - present)'],
-  ['Isaiah Berlin (1909-1997)', 'Classical Liberalism (17th c - present)'],
-  ['Alexis de Tocqueville (1805-1859)', 'Civic Republicanism (15th c - present)'],
-  ['Hannah Arendt (1906-1975)', 'Civic Republicanism (15th c - present)'],
-  ['Leo Strauss (1899-1973)', 'Conservatism (18th c - present)'],
-  ['Michael Oakeshott (1901-1990)', 'Conservatism (18th c - present)'],
-  ['Ayn Rand (1905-1982)', 'Objectivism (1940s - present)'],
+  ['P. F. Strawson (1919 - 2006)', 'Ordinary Language Philosophy (1940s - 1960s)'],
+  ['Willard Van Orman Quine (1908 - 2000)', 'Philosophy of Language (20th c - present)'],
+  ['Donald Davidson (1917 - 2003)', 'Philosophy of Language (20th c - present)'],
+  ['Saul Kripke (1940 - 2022)', 'Philosophy of Language (20th c - present)'],
+  ['David Lewis (1941 - 2001)', 'Philosophy of Language (20th c - present)'],
+  ['Hilary Putnam (1926 - 2016)', 'Philosophy of Mind (20th c - present)'],
+  ['Wilfrid Sellars (1912 - 1989)', 'Analytic Epistemology (20th c - present)'],
+  ['Edmund Gettier (1927 - 2021)', 'Analytic Epistemology (20th c - present)'],
+  ['Bernard Williams (1929 - 2003)', 'Analytic Ethics (20th c - present)'],
+  ['Derek Parfit (1942 - 2017)', 'Analytic Ethics (20th c - present)'],
+  ['Walter Lippmann (1889 - 1974)', 'Classical Liberalism (17th c - present)'],
+  ['Isaiah Berlin (1909 - 1997)', 'Classical Liberalism (17th c - present)'],
+  ['Alexis de Tocqueville (1805 - 1859)', 'Civic Republicanism (15th c - present)'],
+  ['Hannah Arendt (1906 - 1975)', 'Civic Republicanism (15th c - present)'],
+  ['Leo Strauss (1899 - 1973)', 'Conservatism (18th c - present)'],
+  ['Michael Oakeshott (1901 - 1990)', 'Conservatism (18th c - present)'],
+  ['Ayn Rand (1905 - 1982)', 'Objectivism (1940s - present)'],
   ['Charles Taylor (1931-present)', 'Communitarianism (1980s - present)'],
-  ['John Rawls (1921-2002)', 'Liberal Egalitarianism (1970s - present)'],
+  ['John Rawls (1921 - 2002)', 'Liberal Egalitarianism (1970s - present)'],
   ['Martha Nussbaum (1947-present)', 'Liberal Egalitarianism (1970s - present)'],
-  ['Simone Weil (1909-1943)', 'Christian Platonism and Religious Thought (20th c)'],
-  ['René Girard (1923-2015)', 'Christian Platonism and Religious Thought (20th c)'],
+  ['Simone Weil (1909 - 1943)', 'Christian Platonism and Religious Thought (20th c)'],
+  ['René Girard (1923 - 2015)', 'Christian Platonism and Religious Thought (20th c)'],
 ]
 // Period and tradition nodes that divide into schools; Socrates, who founded
 // none, is the one figure left directly under one.
@@ -2413,53 +2413,53 @@ const storedLooseMap = () => {
     ['Scholasticism (11th c - 17th c)', [
       ['Early Scholasticism (11th c - 12th c)'],
       [NOMINALISM],
-      noted('Albertus Magnus (c. 1200-1280)', 'Teacher of Aquinas'),
-      ...leaves(['Roger Bacon (c. 1214-1292)', 'Bonaventure (c. 1217-1274)', 'Thomism (13th c - 21st c)', 'Scotism (13th c - 21st c)', 'Marsilius of Padua (c. 1275-1342)']),
+      noted('Albertus Magnus (c. 1200 - 1280)', 'Teacher of Aquinas'),
+      ...leaves(['Roger Bacon (c. 1214 - 1292)', 'Bonaventure (c. 1217 - 1274)', 'Thomism (13th c - 21st c)', 'Scotism (13th c - 21st c)', 'Marsilius of Padua (c. 1275 - 1342)']),
     ]],
     ['Medieval Mysticism (13th c - 15th c)'],
   ]]
   const goldenAge = ['Golden Age Islamic Philosophy (8th c - 13th c)', [
     ['Kalām (8th c - present)'],
-    ...leaves(['Al-Kindi (801-873)', 'Al-Farabi (872-950)']),
-    noted('Avicenna (Ibn Sina) (980-1037)', 'Floating man'),
-    noted('Al-Ghazali (1058-1111)', 'Incoherence of the Philosophers'),
-    ...leaves(['Ibn Bajjah (Avempace) (1085-1138)', 'Ibn Tufail (1105-1185)', 'Ibn Rushd (Averroes) (1126-1198)']),
+    ...leaves(['Al-Kindi (801 - 873)', 'Al-Farabi (872 - 950)']),
+    noted('Avicenna (Ibn Sina) (980 - 1037)', 'Floating man'),
+    noted('Al-Ghazali (1058 - 1111)', 'Incoherence of the Philosophers'),
+    ...leaves(['Ibn Bajjah (Avempace) (1085 - 1138)', 'Ibn Tufail (1105 - 1185)', 'Ibn Rushd (Averroes) (1126 - 1198)']),
   ]]
   const medievalIndian = [MEDIEVAL_INDIAN, [
     ...leaves([VEDANTA_SCHOOLS, 'Tibetan Buddhist Philosophy (8th c - present)']),
     ['Nyaya and Vaisheshika (10th c - present)', leaves(['Udayana (10th c - 11th c)'])],
-    ...leaves(['Abhinavagupta (c. 950-1016)', 'Basava (1131-1167)', 'Gangesha Upadhyaya (13th c - 14th c)']),
+    ...leaves(['Abhinavagupta (c. 950 - 1016)', 'Basava (1131 - 1167)', 'Gangesha Upadhyaya (13th c - 14th c)']),
   ]]
   const earlyModern = [EARLY_MODERN, [
     ...leaves(['Continental Rationalism (17th c)', BRITISH_EMPIRICISM, 'Modern Natural Law (17th c - 18th c)']),
     noted(GASSENDI, 'Syntagma'),
-    ['The Enlightenment (18th c)', leaves([...TOPIC_SUBDIVISIONS['The Enlightenment (18th c)']].filter((label) => label !== 'Joseph Butler (1692-1752)'))],
-    noted('Joseph Butler (1692-1752)', 'Fifteen Sermons'),
-    ['Scottish Enlightenment (1740-1790)'],
+    ['The Enlightenment (18th c)', leaves([...TOPIC_SUBDIVISIONS['The Enlightenment (18th c)']].filter((label) => label !== 'Joseph Butler (1692 - 1752)'))],
+    noted('Joseph Butler (1692 - 1752)', 'Fifteen Sermons'),
+    ['Scottish Enlightenment (1740 - 1790)'],
   ]]
   const lateModern = ['Late Modern Western Philosophy (19th c)', [
-    ['Utilitarianism (18th c - present)', leaves(['Jeremy Bentham (1748-1832)', 'John Stuart Mill (1806-1873)', 'Henry Sidgwick (1838-1900)', 'R.M. Hare (1919-2002)', 'Peter Singer (1946-present)'])],
-    ...leaves(['German Idealism (1780\'s - 1840s)', 'Pessimism (19th c)', 'Positivism (1830s - 1900s)', 'Anthropological Materialism (19th c)', 'Anarchism (1840s - present)', 'Existentialism (19th c - present)', 'Transcendentalism (1830s-1860s)', 'Herbert Spencer (1820-1903)', 'British Idealism (1860s - 1920s)', 'Process and Life Philosophy (1880s - present)', 'Depth Psychology/Analytical Psychology/Psychology of Religion (1880-1970)']),
+    ['Utilitarianism (18th c - present)', leaves(['Jeremy Bentham (1748 - 1832)', 'John Stuart Mill (1806 - 1873)', 'Henry Sidgwick (1838 - 1900)', 'R.M. Hare (1919 - 2002)', 'Peter Singer (1946-present)'])],
+    ...leaves(['German Idealism (1780\'s - 1840s)', 'Pessimism (19th c)', 'Positivism (1830s - 1900s)', 'Anthropological Materialism (19th c)', 'Anarchism (1840s - present)', 'Existentialism (19th c - present)', 'Transcendentalism (1830s-1860s)', 'Herbert Spencer (1820 - 1903)', 'British Idealism (1860s - 1920s)', 'Process and Life Philosophy (1880s - present)', 'Depth Psychology/Analytical Psychology/Psychology of Religion (1880 - 1970)']),
   ]]
   const analytic = [ANALYTIC, [
-    ...leaves(['Bernard Bolzano (1781-1848)', 'Gottlob Frege (1848-1925)']),
-    noted('Alfred North Whitehead (1861-1947)', 'Process and Reality'),
-    ...leaves(['Bertrand Russell (1872-1970)', 'G. E. Moore (1873-1958)', 'Ludwig Wittgenstein (1889-1951)', 'Rudolf Carnap (1891-1970)']),
-    ['Logical Positivism (1920s - 1950s)', leaves(['Moritz Schlick (1882-1936)', 'Otto Neurath (1882-1945)', 'A. J. Ayer (1910-1989)'])],
-    ...leaves(['Alfred Tarski (1901-1983)', 'Kurt Gödel (1906-1978)', GOODMAN, 'Willard Van Orman Quine (1908-2000)', 'Ordinary Language Philosophy (1940s - 1960s)', PHILOSOPHY_OF_SCIENCE, 'Wilfrid Sellars (1912-1989)', 'Donald Davidson (1917-2003)', 'P. F. Strawson (1919-2006)', 'Virtue Ethics Revival (1958 - present)', 'Hilary Putnam (1926-2016)', 'Edmund Gettier (1927-2021)', 'Bernard Williams (1929-2003)', 'Saul Kripke (1940-2022)', 'David Lewis (1941-2001)', 'Derek Parfit (1942-2017)', 'Philosophy of Mind (20th c - present)', 'Analytic Philosophy of Religion (1960s - present)']),
+    ...leaves(['Bernard Bolzano (1781 - 1848)', 'Gottlob Frege (1848 - 1925)']),
+    noted('Alfred North Whitehead (1861 - 1947)', 'Process and Reality'),
+    ...leaves(['Bertrand Russell (1872 - 1970)', 'G. E. Moore (1873 - 1958)', 'Ludwig Wittgenstein (1889 - 1951)', 'Rudolf Carnap (1891 - 1970)']),
+    ['Logical Positivism (1920s - 1950s)', leaves(['Moritz Schlick (1882 - 1936)', 'Otto Neurath (1882 - 1945)', 'A. J. Ayer (1910 - 1989)'])],
+    ...leaves(['Alfred Tarski (1901 - 1983)', 'Kurt Gödel (1906 - 1978)', GOODMAN, 'Willard Van Orman Quine (1908 - 2000)', 'Ordinary Language Philosophy (1940s - 1960s)', PHILOSOPHY_OF_SCIENCE, 'Wilfrid Sellars (1912 - 1989)', 'Donald Davidson (1917 - 2003)', 'P. F. Strawson (1919 - 2006)', 'Virtue Ethics Revival (1958 - present)', 'Hilary Putnam (1926 - 2016)', 'Edmund Gettier (1927 - 2021)', 'Bernard Williams (1929 - 2003)', 'Saul Kripke (1940 - 2022)', 'David Lewis (1941 - 2001)', 'Derek Parfit (1942 - 2017)', 'Philosophy of Mind (20th c - present)', 'Analytic Philosophy of Religion (1960s - present)']),
   ]]
   const political = ['Contemporary Political Philosophy (19th c - 21st c)', [
-    ['Alexis de Tocqueville (1805-1859)'],
+    ['Alexis de Tocqueville (1805 - 1859)'],
     ['Classical Liberalism (17th c - present)'],
     ['Political Realism (20th c - 21st c)'],
-    ['American Political Philosophy (20th c)', [['Walter Lippmann (1889-1974)'], noted('John Rawls (1921-2002)', 'A Theory of Justice'), ['Libertarianism (20th c - 21st c)']]],
-    ...leaves(['Leo Strauss (1899-1973)', 'Michael Oakeshott (1901-1990)', 'Ayn Rand (1905-1982)', 'Hannah Arendt (1906-1975)', 'Isaiah Berlin (1909-1997)', 'Charles Taylor (1931-present)', 'Martha Nussbaum (1947-present)']),
+    ['American Political Philosophy (20th c)', [['Walter Lippmann (1889 - 1974)'], noted('John Rawls (1921 - 2002)', 'A Theory of Justice'), ['Libertarianism (20th c - 21st c)']]],
+    ...leaves(['Leo Strauss (1899 - 1973)', 'Michael Oakeshott (1901 - 1990)', 'Ayn Rand (1905 - 1982)', 'Hannah Arendt (1906 - 1975)', 'Isaiah Berlin (1909 - 1997)', 'Charles Taylor (1931-present)', 'Martha Nussbaum (1947-present)']),
   ]]
   const continental = [CONTINENTAL, [
     ...leaves([PHENOMENOLOGY, HERMENEUTICS, 'Structuralism (1910s - 1970s)', 'Critical Theory (1920s-present)']),
-    noted('Simone Weil (1909-1943)', 'Gravity and Grace'),
-    ['René Girard (1923-2015)'],
-    ['René Girard (1923-2015)', [], { isCustom: true, summary: 'My own Girard notes' }],
+    noted('Simone Weil (1909 - 1943)', 'Gravity and Grace'),
+    ['René Girard (1923 - 2015)'],
+    ['René Girard (1923 - 2015)', [], { isCustom: true, summary: 'My own Girard notes' }],
     ...leaves(['Post-structuralism (1960s-present)', 'Postmodernism (1960-present)', 'Feminist Philosophy (20th c - present)']),
   ]]
   const contemporary = ['Contemporary Western Philosophy (19th c - 21st c)', [
@@ -2510,7 +2510,7 @@ test('migration 12 refiles the stored loose figures into their schools with thei
 })
 
 test('migration 12 does not bring back a figure the owner deleted from the old parent', () => {
-  const FREGE = 'Gottlob Frege (1848-1925)'
+  const FREGE = 'Gottlob Frege (1848 - 1925)'
   const EARLY_ANALYTIC = 'Early Analytic Philosophy (1870s - 1930s)'
   const before = storedLooseMap()
     .filter((n) => n.label !== FREGE)
@@ -2530,7 +2530,7 @@ test('migration 12 does not bring back a figure the owner deleted from another o
     .map((n) => (n.label === 'Contemporary Political Philosophy (19th c - 21st c)' ? { ...n, excludedChildLabels: [NUSSBAUM] } : n))
   const { nodes } = loadMap(before)
   assert.ok(!nodes.some((n) => n.label === NUSSBAUM))
-  assert.deepEqual(labelsUnder(nodes, LIBERAL_EGALITARIANISM), ['John Rawls (1921-2002)'])
+  assert.deepEqual(labelsUnder(nodes, LIBERAL_EGALITARIANISM), ['John Rawls (1921 - 2002)'])
   assert.deepEqual(nodes.find((n) => n.label === LIBERAL_EGALITARIANISM).excludedChildLabels, [NUSSBAUM])
   assert.deepEqual(loadMap(nodes), { nodes, changed: false })
 })
@@ -2578,11 +2578,13 @@ test('migration 13 adds the Pre-Socratics under schools a stored map already exp
 
 const map7Dedupe = () => JSON.parse(readFileSync(new URL('./fixtures/map7-dedupe.json', import.meta.url), 'utf8')).nodes
 
+// The app's load order: label migrations, structure and prune, summaries, node edits.
 const loadWithNodeEdits = (mapNodes) => {
-  const { nodes, changed } = normalize(mapNodes, appSummary)
+  const labels = applyLabelMigrations(mapNodes, TOPIC_SUBDIVISIONS)
+  const { nodes, changed } = normalize(labels.nodes, appSummary)
   const summaries = applySummaryMigrations(nodes)
-  const edits = applyNodeEdits(summaries.nodes)
-  return { nodes: edits.nodes, changed: changed || summaries.changed || edits.changed }
+  const edits = applyNodeEdits(summaries.nodes, appSummary)
+  return { nodes: edits.nodes, changed: labels.changed || changed || summaries.changed || edits.changed }
 }
 
 // The copies migration 14 removes from production map 7 (2026-10-23 review),
@@ -2641,7 +2643,9 @@ test('production map 7 keeps one copy of each duplicated node', () => {
   assert.equal(node(1252).summary, byId.get(1252).summary)
   assert.equal(node(1252).notes.length, 1)
   assert.ok(node(1252).notes[0].text.endsWith(`: ${byId.get(1455).summary}`))
-  for (const id of [1377, 1527]) assert.deepEqual(node(id), byId.get(id))
+  assert.deepEqual(node(1527), byId.get(1527))
+  // Migration 15 marks Operation Horev custom, since the taxonomy does not list it.
+  assert.deepEqual(node(1377), { ...byId.get(1377), isCustom: true })
 
   // No See: pointers, and every other custom node keeps its label and summary.
   assert.equal(nodes.some((n) => (n.summary || '').includes('See:')), before.some((n) => (n.summary || '').includes('See:')))
@@ -2784,8 +2788,8 @@ const AMO = 'Anton Wilhelm Amo (c. 1703-c. 1759)'
 const NAMED_IDEA_PHILOSOPHERS = [
   [[HOP, AFRICANA], PTAHHOTEP],
   [[HOP, AFRICANA], AMO],
-  [[HOP, AFRICANA], 'Frederick Douglass (1818-1895)'],
-  [[HOP, AFRICANA], 'W. E. B. Du Bois (1868-1963)'],
+  [[HOP, AFRICANA], 'Frederick Douglass (1818 - 1895)'],
+  [[HOP, AFRICANA], 'W. E. B. Du Bois (1868 - 1963)'],
   [[HOP, VEDIC], 'Yajnavalkya (8th c BC)'],
   [[HOP, CLASSICAL_CHINESE, 'Daoism (6th c BC - present)'], LAOZI],
   [[HOP, CLASSICAL_CHINESE, 'Daoism (6th c BC - present)'], 'Zhuangzi (Chuang Tzu) (369 BC - 286 BC)'],
@@ -2798,7 +2802,7 @@ const NAMED_IDEA_PHILOSOPHERS = [
 // the label editor unchanged leaves it.
 const preNamedIdeasMap = () => {
   const africana = NAMED_IDEA_PHILOSOPHERS.filter(([path]) => path[1] === AFRICANA).map(([, label]) => [label])
-  africana.splice(1, 0, ['Zera Yacob (1599-1692)'])
+  africana.splice(1, 0, ['Zera Yacob (1599 - 1692)'])
   africana[0] = [PTAHHOTEP, [], { isCustom: true, summary: appSummary(PTAHHOTEP) }]
   return buildMap([HOP, [
     [AFRICANA, africana],
@@ -3650,10 +3654,10 @@ test('a map with admin-ordered philosophy siblings takes the new order on load, 
     ['Medieval Western Philosophy (5th c - 15th c)', [
       ['Scholasticism (11th c - 17th c)', [
         [THOMISM, [
-          ['St. Thomas Aquinas (1225-1274)', [], { order: 0 }],
-          ['Cardinal Cajetan (1469-1534)', [], { order: 1 }],
-          ['Francisco Suárez (1548-1617)', [], { order: 2 }],
-          ['Karl Rahner (1904-1984)', [], { order: 3 }],
+          ['St. Thomas Aquinas (1225 - 1274)', [], { order: 0 }],
+          ['Cardinal Cajetan (1469 - 1534)', [], { order: 1 }],
+          ['Francisco Suárez (1548 - 1617)', [], { order: 2 }],
+          ['Karl Rahner (1904 - 1984)', [], { order: 3 }],
           ['Neo-Thomism (19th c - present)', [], { order: 4 }],
           ['My Thomist', [], { isCustom: true, order: 5 }],
         ]],
@@ -3667,9 +3671,9 @@ test('a map with admin-ordered philosophy siblings takes the new order on load, 
   assert.equal(orderOf('My Pythagorean'), 1)
   assert.equal(orderOf('Philolaus (~470 BC - ~385 BC)'), 2)
   assert.equal(orderOf('Neo-Thomism (19th c - present)'), 3)
-  assert.equal(orderOf('Karl Rahner (1904-1984)'), 4)
+  assert.equal(orderOf('Karl Rahner (1904 - 1984)'), 4)
   assert.equal(orderOf('My Thomist'), 5)
-  assert.equal(orderOf('St. Thomas Aquinas (1225-1274)'), 0)
+  assert.equal(orderOf('St. Thomas Aquinas (1225 - 1274)'), 0)
   for (const label of ['My Pythagorean', 'My Thomist']) {
     const custom = nodes.find((n) => n.label === label)
     assert.equal(custom.isCustom, true, label)
@@ -3742,7 +3746,7 @@ const PHILOSOPHY_LABELS_OUTSIDE_HOP = (() => {
 })()
 // The philosophers finished in Logos, whose children are their named ideas.
 const PHILOSOPHERS_WITH_IDEAS = [
-  'Ptahhotep (c. 24th c BC)', 'Anton Wilhelm Amo (c. 1703-c. 1759)', 'Frederick Douglass (1818-1895)', 'W. E. B. Du Bois (1868-1963)',
+  'Ptahhotep (c. 24th c BC)', 'Anton Wilhelm Amo (c. 1703-c. 1759)', 'Frederick Douglass (1818 - 1895)', 'W. E. B. Du Bois (1868 - 1963)',
   'Yajnavalkya (8th c BC)', 'Laozi (Lao Tzu) (6th c BC)', 'Zhuangzi (Chuang Tzu) (369 BC - 286 BC)', 'Confucius (Kong Fuzi) (551 BC - 479 BC)',
   'Mencius (Mengzi) (372 BC - 289 BC)', 'Xunzi (Xun Kuang) (3rd c BC)', 'Dong Zhongshu (179 BC - 104 BC)', 'Mozi (Mo Di) (c. 470 BC - c. 391 BC)',
   'Hui Shi (c. 370 BC - c. 310 BC)', 'Gongsun Long (c. 320 BC - c. 250 BC)', 'Shang Yang (390 BC - 338 BC)', 'Hanfeizi (Han Fei) (280 BC - 233 BC)',
@@ -4131,4 +4135,50 @@ test('a map saved before Zeno\'s named ideas stores all 8 under his subcategorie
   }
   assert.deepEqual(ideaLabels(nodes, zeno).sort(), namedIdeasOf(ZENO).sort())
   assert.equal(normalize(nodes, appSummary).changed, false)
+})
+
+test('migration 15 marks the unlisted history nodes custom, keeping their summaries, and fixes the Stigmatism typo', () => {
+  const nodes = [
+    { id: 1, label: 'Everything', parentId: null, labelMigrationVersion: LATEST_LABEL_MIGRATION_VERSION },
+    { id: 1372, label: 'Israeli Military Operations (July - Dec.)', parentId: 1, isCustom: true },
+    { id: 1374, label: 'Operation Dani (July)', parentId: 1372, summary: 'Lydda and Ramle.' },
+    { id: 1375, label: 'Operation Yoav (Oct.)', parentId: 1372, isCustom: true, summary: 'Already custom.' },
+    { id: 1376, label: 'Renamed by the owner', parentId: 1372 },
+    { id: 1900, label: 'Personal', parentId: 1, isCustom: true, isPersonal: true },
+    { id: 1976, label: 'Stigmatism', parentId: 1900, isCustom: true, isPersonal: true, summary: 'Private.' },
+  ]
+  const { nodes: edited, changed } = applyNodeEdits(nodes, appSummary)
+  assert.equal(changed, true)
+  const byId = new Map(edited.map((n) => [n.id, n]))
+  assert.deepEqual(byId.get(1374), { ...nodes[2], isCustom: true })
+  assert.equal(byId.get(1375), nodes[3])
+  assert.equal(byId.get(1376), nodes[4])
+  assert.deepEqual(byId.get(1976), { ...nodes[6], label: 'Astigmatism' })
+  assert.deepEqual(applyNodeEdits(edited, appSummary), { nodes: edited, changed: false })
+})
+
+test('label migrations 5 and 6 split Insurance and Optical Cusp and space date ranges, once', () => {
+  const nodes = buildMap(['Everything', [
+    ['Industries|Financial', [['Insurance']]],
+    ['Applications', [['Insurance']]],
+    ['Examples|Resonance Stimuli', [['Optical Cusp']]],
+    ['Geometric Optics', [['Optical Cusp']]],
+    ['Existentialism (19th c - present)', [['Friedrich Nietzsche (1844-1900)', [['The Gay Science']]]], { excludedChildLabels: ['Søren Kierkegaard (1813-1855)'] }],
+    ['Somewhere Else', [['Carl Jung (1875-1961)'], ['Custom (1900-2000)', [], { isCustom: true }]]],
+  ], { labelMigrationVersion: 4 }])
+  const { nodes: migrated, changed } = applyLabelMigrations(nodes, TOPIC_SUBDIVISIONS)
+  assert.equal(changed, true)
+  assert.deepEqual(migrated.filter((n) => n.parentId !== null).map((n) => n.label), [
+    'Industries|Financial', 'Insurance|Financial', 'Applications', 'Insurance',
+    'Examples|Resonance Stimuli', 'Optical Cusp|Resonance Stimuli', 'Geometric Optics', 'Optical Cusp',
+    'Existentialism (19th c - present)', 'Friedrich Nietzsche (1844 - 1900)', 'The Gay Science',
+    'Somewhere Else', 'Carl Jung (1875 - 1961)', 'Custom (1900-2000)',
+  ])
+  assert.deepEqual(migrated.find((n) => n.label === 'Existentialism (19th c - present)').excludedChildLabels, ['Søren Kierkegaard (1813 - 1855)'])
+  assert.deepEqual(applyLabelMigrations(migrated, TOPIC_SUBDIVISIONS), { nodes: migrated, changed: false })
+})
+
+test('no built-in label writes a year range without spaces', () => {
+  const labels = new Set([...Object.keys(TOPIC_SUBDIVISIONS), ...Object.values(TOPIC_SUBDIVISIONS).flat(), ...Object.keys(BUILT_IN_SUMMARIES)])
+  assert.deepEqual([...labels].filter((label) => /\((c\. |~)?\d{2,4}-\d{2,4}\)$/.test(label)), [])
 })

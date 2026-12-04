@@ -10,6 +10,38 @@ const {
 
 const router = express.Router();
 
+// Ids of the Personal branch: every node flagged isPersonal or labelled
+// 'Personal', and every node below one, whatever its own flags say, so a node
+// created inside Personal without the flag is still kept out of the public map.
+function personalIds(nodes) {
+  const byId = new Map(nodes.map((n) => [n.id, n]));
+  const memo = new Map();
+  const isPersonal = (node) => {
+    const path = [];
+    let current = node;
+    let result = false;
+    while (current) {
+      if (memo.has(current.id)) { result = memo.get(current.id); break; }
+      if (path.includes(current)) break;
+      path.push(current);
+      if (current.isPersonal === true || current.label === 'Personal') { result = true; break; }
+      current = current.parentId === null || current.parentId === undefined ? null : byId.get(current.parentId);
+    }
+    for (const n of path) memo.set(n.id, result);
+    return result;
+  };
+  return new Set(nodes.filter(isPersonal).map((n) => n.id));
+}
+
+// Splits a map's nodes into the public part and the Personal branch.
+function splitPersonal(nodes) {
+  const ids = personalIds(nodes);
+  return {
+    publicNodes: nodes.filter((n) => !ids.has(n.id)),
+    personalNodes: nodes.filter((n) => ids.has(n.id)),
+  };
+}
+
 // Helper: get non-personal nodes from the most recently updated admin map, with
 // the version (updated_at text) of the row they were read from
 async function getLatestGlobalNodes(db = pool) {
@@ -28,7 +60,7 @@ async function getLatestGlobalNodes(db = pool) {
     try { nodes = JSON.parse(nodes); } catch (e) { nodes = []; }
   }
   return {
-    nodes: (nodes || []).filter(n => n.isPersonal !== true && n.label !== 'Personal'),
+    nodes: splitPersonal(nodes || []).publicNodes,
     version: result.rows[0].version,
   };
 }
@@ -86,7 +118,7 @@ router.get('/', verifyToken, async (req, res) => {
     if (latest?.version && latest.version !== map.version) {
       // Another admin saved more recently — use their global nodes as the base,
       // then add this admin's personal nodes on top.
-      const personalNodes = nodes.filter(n => n.isPersonal === true || n.label === 'Personal');
+      const { personalNodes } = splitPersonal(nodes);
       const merged = [...latest.nodes, ...personalNodes];
       return res.json({ id: map.id, nodes: merged, updatedAt: map.updated_at, version: latest.version });
     }
@@ -104,8 +136,8 @@ router.get('/', verifyToken, async (req, res) => {
 // the map gets a 409 instead of overwriting newer changes. For admins the version
 // is the newest updated_at across the admin rows, since that row is the global
 // base GET serves, so a save from before another admin's save is refused too. It
-// is compared as text because node-pg shifts tz-less timestamps into local time
-// when parsing them.
+// is compared as text, which keeps the full microsecond precision a parsed JS
+// Date would drop.
 router.post('/', verifyToken, async (req, res) => {
   try {
     const { nodes, version } = req.body;
@@ -185,3 +217,4 @@ router.post('/', verifyToken, async (req, res) => {
 });
 
 module.exports = router;
+module.exports.splitPersonal = splitPersonal;

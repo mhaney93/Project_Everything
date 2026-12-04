@@ -18,3 +18,27 @@ export const renameNode = (nodes, nodeId, newLabel, builtInSummary) => {
     return n
   })
 }
+
+// Splits text into plain-text and link parts, so web links in a summary can be
+// rendered clickable: full http(s) URLs, www. addresses and bare lowercase
+// domains such as body-atlas-hd.vercel.app. Trailing sentence punctuation is
+// left out of the link. Each link part is { text, href }.
+const LINK_PATTERN = /\bhttps?:\/\/[^\s<>"]+|\bwww\.[^\s<>"]+|\b[a-z0-9][a-z0-9-]*(?:\.[a-z0-9-]+)*\.(?:com|org|net|io|app|dev|edu|gov|co|ai)\b(?:\/[^\s<>"]*)?/g
+export const splitLinks = (text) => {
+  if (!text) return []
+  const parts = []
+  let last = 0
+  for (const match of text.matchAll(LINK_PATTERN)) {
+    let link = match[0]
+    let start = match.index
+    if (start > 0 && /[@\w.-]/.test(text[start - 1]) && !/^https?:/.test(link)) continue
+    link = link.replace(/[.,;:!?'"]+$/, '')
+    if (link.endsWith(')') && !link.includes('(')) link = link.slice(0, -1)
+    if (!link) continue
+    if (start > last) parts.push(text.slice(last, start))
+    parts.push({ text: link, href: /^https?:/.test(link) ? link : `https://${link}` })
+    last = start + link.length
+  }
+  if (last < text.length) parts.push(text.slice(last))
+  return parts
+}

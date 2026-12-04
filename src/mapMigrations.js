@@ -152,6 +152,10 @@ const ARCHIVED_MOSSAD_SUMMARY = "The theory that Israeli intelligence orchestrat
 // list the new label (or the parent named in LABEL_MIGRATION_PARENTS), so a
 // namesake elsewhere in the map is left alone. Personal nodes are never
 // renamed, and custom nodes only where their entry there sets `custom`.
+// Writes a label's closing year range with spaces: "Kant (1724-1804)" becomes
+// "Kant (1724 - 1804)", "(c. 1200-1280)" becomes "(c. 1200 - 1280)".
+export const spaceDateRange = (label) => label.replace(/\(((?:c\. |~)?\d{2,4})-(\d{2,4})\)$/, '($1 - $2)')
+
 export const LABEL_MIGRATIONS_BY_VERSION = {
   1: {
     Art: 'Arts',
@@ -234,6 +238,15 @@ export const LABEL_MIGRATIONS_BY_VERSION = {
     'Paulin J. Hountondji (1942-present)': 'Paulin J. Hountondji (1942-2024)',
     'Li Zehou (1930-present)': 'Li Zehou (1930-2021)',
   },
+  // "Insurance" was both a smart-contract application and a business sector,
+  // and "Optical Cusp" both a geometric-optics topic and a DMT resonance
+  // example, each with one shared entry; the second of each gets its own label.
+  5: {
+    Insurance: 'Insurance|Financial',
+    'Optical Cusp': 'Optical Cusp|Resonance Stimuli',
+  },
+  // Date ranges such as "(1844-1900)" are written "(1844 - 1900)", the map's norm.
+  6: spaceDateRange,
 }
 
 // The parent of a renamed label that its built-in parent no longer lists.
@@ -340,7 +353,7 @@ export const STRUCTURAL_MIGRATIONS_BY_VERSION = {
       'Jewish Philosophy (1st c - 21st c)',
       'Byzantine Philosophy (4th c - 15th c)',
       'Korean Philosophy (7th c - 19th c)',
-      'Classical and Medieval Japanese Philosophy (794-1603)',
+      'Classical and Medieval Japanese Philosophy (794 - 1603)',
       'Latin American and Iberian Philosophy (16th c - 21st c)',
     ]),
     ...addEach(CLASSICAL_CHINESE, ['Mohism (5th c BC - 3rd c BC)', 'School of Names (4th c BC - 3rd c BC)']),
@@ -357,30 +370,30 @@ export const STRUCTURAL_MIGRATIONS_BY_VERSION = {
     ]),
     ...addEach(INDIAN_BUDDHISM, ['Asaṅga (4th c AD)', 'Buddhaghosa (5th c AD)', 'Candrakīrti (c. 600 AD - c. 650 AD)', 'Dharmakīrti (7th c AD)']),
     ...addEach(IMPERIAL_CHINESE, ['Neo-Daoism/Xuanxue (3rd c - 4th c)']),
-    ...addEach([...IMPERIAL_CHINESE, 'Neo-Confucianism (960 - present)'], ['Lu Xiangshan (1139-1193)', 'Wang Fuzhi (1619-1692)', 'Dai Zhen (1724-1777)']),
+    ...addEach([...IMPERIAL_CHINESE, 'Neo-Confucianism (960 - present)'], ['Lu Xiangshan (1139 - 1193)', 'Wang Fuzhi (1619 - 1692)', 'Dai Zhen (1724 - 1777)']),
     ...addEach(MEDIEVAL_WESTERN, ['Medieval Mysticism (13th c - 15th c)']),
     ...addEach(SCHOLASTICISM, ['Early Scholasticism (11th c - 12th c)']),
     ...addEach([...SCHOLASTICISM, 'Nominalism (11th c - 21st c)'], ['Jean Buridan (c. 1300-c. 1360)']),
     ...addEach(GOLDEN_AGE_ISLAMIC, ['Kalām (8th c - present)']),
     ...addEach(MEDIEVAL_INDIAN, ['Tibetan Buddhist Philosophy (8th c - present)']),
-    ...addEach([...HISTORY_OF_PHILOSOPHY, 'Post-Classical Islamic Philosophy (13th c - 19th c)'], ['Ibn Taymiyya (1263-1328)']),
-    ...addEach([...HISTORY_OF_PHILOSOPHY, 'Western Renaissance Philosophy (15th c - 16th c)'], ['Nicholas of Cusa (1401-1464)']),
+    ...addEach([...HISTORY_OF_PHILOSOPHY, 'Post-Classical Islamic Philosophy (13th c - 19th c)'], ['Ibn Taymiyya (1263 - 1328)']),
+    ...addEach([...HISTORY_OF_PHILOSOPHY, 'Western Renaissance Philosophy (15th c - 16th c)'], ['Nicholas of Cusa (1401 - 1464)']),
     ...addEach(EARLY_MODERN, ['Modern Natural Law (17th c - 18th c)']),
-    ...addEach([...EARLY_MODERN, 'Continental Rationalism (17th c)'], ['Nicolas Malebranche (1638-1715)', 'Pierre Bayle (1647-1706)']),
-    ...addEach([...EARLY_MODERN, 'British Empiricism (17th c - 18th c)'], ['Francis Bacon (1561-1626)']),
-    ...addEach([...EARLY_MODERN, 'The Enlightenment (18th c)'], ['Giambattista Vico (1668-1744)', 'Edmund Burke (1729-1797)', 'Johann Gottfried Herder (1744-1803)']),
+    ...addEach([...EARLY_MODERN, 'Continental Rationalism (17th c)'], ['Nicolas Malebranche (1638 - 1715)', 'Pierre Bayle (1647 - 1706)']),
+    ...addEach([...EARLY_MODERN, 'British Empiricism (17th c - 18th c)'], ['Francis Bacon (1561 - 1626)']),
+    ...addEach([...EARLY_MODERN, 'The Enlightenment (18th c)'], ['Giambattista Vico (1668 - 1744)', 'Edmund Burke (1729 - 1797)', 'Johann Gottfried Herder (1744 - 1803)']),
     ...addEach(LATE_MODERN, ['Positivism (1830s - 1900s)', 'Anarchism (1840s - present)', 'British Idealism (1860s - 1920s)', 'Process and Life Philosophy (1880s - present)']),
-    ...addEach([...LATE_MODERN, 'Transcendentalism (1830s-1860s)'], ['Ralph Waldo Emerson (1803-1882)']),
-    ...addEach([...HISTORY_OF_PHILOSOPHY, 'Modern Indian Philosophy (19th c - 21st c)'], ['K. C. Bhattacharya (1875-1949)', 'Bimal Krishna Matilal (1935-1991)']),
-    ...addEach([...HISTORY_OF_PHILOSOPHY, 'Modern Japanese Philosophy (19th c - 21st c)'], ['D. T. Suzuki (1870-1966)']),
+    ...addEach([...LATE_MODERN, 'Transcendentalism (1830s-1860s)'], ['Ralph Waldo Emerson (1803 - 1882)']),
+    ...addEach([...HISTORY_OF_PHILOSOPHY, 'Modern Indian Philosophy (19th c - 21st c)'], ['K. C. Bhattacharya (1875 - 1949)', 'Bimal Krishna Matilal (1935 - 1991)']),
+    ...addEach([...HISTORY_OF_PHILOSOPHY, 'Modern Japanese Philosophy (19th c - 21st c)'], ['D. T. Suzuki (1870 - 1966)']),
     ...addEach([...HISTORY_OF_PHILOSOPHY, 'Modern Islamic Philosophy (20th c - 21st c)'], ['Seyyed Hossein Nasr (1933-present)']),
     ...addEach([...HISTORY_OF_PHILOSOPHY, 'Modern African Philosophy (20th c - 21st c)'], [
-      'Placide Tempels (1906-1977)',
-      'Léopold Sédar Senghor (1906-2001)',
-      'Kwame Nkrumah (1909-1972)',
-      'Frantz Fanon (1925-1961)',
-      'Kwame Gyekye (1939-2019)',
-      'Henry Odera Oruka (1944-1995)',
+      'Placide Tempels (1906 - 1977)',
+      'Léopold Sédar Senghor (1906 - 2001)',
+      'Kwame Nkrumah (1909 - 1972)',
+      'Frantz Fanon (1925 - 1961)',
+      'Kwame Gyekye (1939 - 2019)',
+      'Henry Odera Oruka (1944 - 1995)',
     ]),
     ...addEach(ANALYTIC, [
       'Logical Positivism (1920s - 1950s)',
@@ -392,7 +405,7 @@ export const STRUCTURAL_MIGRATIONS_BY_VERSION = {
     ]),
     ...addEach(CONTEMPORARY_POLITICAL, ['Classical Liberalism (17th c - present)']),
     ...addEach(CONTINENTAL, ['Hermeneutics (19th c - present)', 'Structuralism (1910s - 1970s)', 'Feminist Philosophy (20th c - present)']),
-    ...addEach([...CONTINENTAL, 'Phenomenology (19th c - present)'], ['Franz Brentano (1838-1917)', 'Max Scheler (1874-1928)', 'Emmanuel Levinas (1906-1995)', 'Maurice Merleau-Ponty (1908-1961)']),
+    ...addEach([...CONTINENTAL, 'Phenomenology (19th c - present)'], ['Franz Brentano (1838 - 1917)', 'Max Scheler (1874 - 1928)', 'Emmanuel Levinas (1906 - 1995)', 'Maurice Merleau-Ponty (1908 - 1961)']),
     // Stored figures move to their one home with their ids, notes and subtrees;
     // a duplicate copy (Shankara under Vedic, Proclus under Neoplatonism) merges in.
     { label: 'Bādarāyaṇa (Vyāsa) (c. 2nd c BC)', homePath: [...CLASSICAL_INDIAN, 'Early Vedānta (c. 2nd c BC - 8th c AD)'] },
@@ -404,10 +417,10 @@ export const STRUCTURAL_MIGRATIONS_BY_VERSION = {
     { label: 'Proclus (412 AD - 485 AD)', homePath: LATE_NEOPLATONISM },
     // Hobbes, Gassendi and Goodman are not medieval nominalists. Gassendi, who
     // revived Epicurus, and Goodman share migration 12's homes for them.
-    { label: 'Pierre Gassendi (1592-1655)', homePath: [...HELLENISTIC, 'Epicureanism (306 BC - present)'] },
-    { label: 'Thomas Hobbes (1588-1679)', homePath: [...EARLY_MODERN, 'British Empiricism (17th c - 18th c)'] },
-    { label: 'Nelson Goodman (1906-1998)', homePath: [...ANALYTIC, 'Philosophy of Science (20th c - present)'] },
-    { label: 'Hans-Georg Gadamer (1900-2002)', homePath: [...CONTINENTAL, 'Hermeneutics (19th c - present)'] },
+    { label: 'Pierre Gassendi (1592 - 1655)', homePath: [...HELLENISTIC, 'Epicureanism (306 BC - present)'] },
+    { label: 'Thomas Hobbes (1588 - 1679)', homePath: [...EARLY_MODERN, 'British Empiricism (17th c - 18th c)'] },
+    { label: 'Nelson Goodman (1906 - 1998)', homePath: [...ANALYTIC, 'Philosophy of Science (20th c - present)'] },
+    { label: 'Hans-Georg Gadamer (1900 - 2002)', homePath: [...CONTINENTAL, 'Hermeneutics (19th c - present)'] },
   ],
   12: [
     // Figures that sat loose under a period or tradition beside its schools
@@ -439,48 +452,48 @@ export const STRUCTURAL_MIGRATIONS_BY_VERSION = {
     refileEach(CLASSICAL_GREEK, ['Plato (~428 BC - ~347 BC)'], [...CLASSICAL_GREEK, 'The Academy (c. 387 BC - 1st c BC)']),
     refileEach(CLASSICAL_GREEK, ['Aristotle (384 BC - 322 BC)'], [...HELLENISTIC, 'Peripatetic School (335 BC - 3rd c AD)']),
     refileEach(CLASSICAL_INDIAN, ['Bhartṛhari (c. 5th c AD)'], [...CLASSICAL_INDIAN, 'Vyākaraṇa/Grammarian School (c. 4th c BC - 18th c AD)']),
-    refileEach(SCHOLASTICISM, ['Albertus Magnus (c. 1200-1280)', 'Roger Bacon (c. 1214-1292)', 'Bonaventure (c. 1217-1274)', 'Marsilius of Padua (c. 1275-1342)'], [...SCHOLASTICISM, 'High Scholasticism (13th c - 14th c)']),
-    refileEach(GOLDEN_AGE_ISLAMIC, ['Al-Ghazali (1058-1111)'], [...GOLDEN_AGE_ISLAMIC, 'Kalām (8th c - present)']),
+    refileEach(SCHOLASTICISM, ['Albertus Magnus (c. 1200 - 1280)', 'Roger Bacon (c. 1214 - 1292)', 'Bonaventure (c. 1217 - 1274)', 'Marsilius of Padua (c. 1275 - 1342)'], [...SCHOLASTICISM, 'High Scholasticism (13th c - 14th c)']),
+    refileEach(GOLDEN_AGE_ISLAMIC, ['Al-Ghazali (1058 - 1111)'], [...GOLDEN_AGE_ISLAMIC, 'Kalām (8th c - present)']),
     refileEach(GOLDEN_AGE_ISLAMIC, [
-      'Al-Kindi (801-873)',
-      'Al-Farabi (872-950)',
-      'Avicenna (Ibn Sina) (980-1037)',
-      'Ibn Bajjah (Avempace) (1085-1138)',
-      'Ibn Tufail (1105-1185)',
-      'Ibn Rushd (Averroes) (1126-1198)',
+      'Al-Kindi (801 - 873)',
+      'Al-Farabi (872 - 950)',
+      'Avicenna (Ibn Sina) (980 - 1037)',
+      'Ibn Bajjah (Avempace) (1085 - 1138)',
+      'Ibn Tufail (1105 - 1185)',
+      'Ibn Rushd (Averroes) (1126 - 1198)',
     ], [...GOLDEN_AGE_ISLAMIC, 'Falsafa (9th c - 12th c)']),
-    refileEach(MEDIEVAL_INDIAN, ['Abhinavagupta (c. 950-1016)', 'Basava (1131-1167)'], [...MEDIEVAL_INDIAN, 'Shaiva Philosophy (9th c - present)']),
+    refileEach(MEDIEVAL_INDIAN, ['Abhinavagupta (c. 950 - 1016)', 'Basava (1131 - 1167)'], [...MEDIEVAL_INDIAN, 'Shaiva Philosophy (9th c - present)']),
     refileEach(MEDIEVAL_INDIAN, ['Gangesha Upadhyaya (13th c - 14th c)'], [...MEDIEVAL_INDIAN, 'Nyaya and Vaisheshika (10th c - present)']),
-    refileEach(EARLY_MODERN, ['Joseph Butler (1692-1752)'], [...EARLY_MODERN, 'The Enlightenment (18th c)']),
-    refileEach(LATE_MODERN, ['Herbert Spencer (1820-1903)'], [...LATE_MODERN, 'Utilitarianism (18th c - present)']),
-    refileEach(ANALYTIC, ['Alfred North Whitehead (1861-1947)'], [...LATE_MODERN, 'Process and Life Philosophy (1880s - present)']),
+    refileEach(EARLY_MODERN, ['Joseph Butler (1692 - 1752)'], [...EARLY_MODERN, 'The Enlightenment (18th c)']),
+    refileEach(LATE_MODERN, ['Herbert Spencer (1820 - 1903)'], [...LATE_MODERN, 'Utilitarianism (18th c - present)']),
+    refileEach(ANALYTIC, ['Alfred North Whitehead (1861 - 1947)'], [...LATE_MODERN, 'Process and Life Philosophy (1880s - present)']),
     refileEach(ANALYTIC, [
-      'Bernard Bolzano (1781-1848)',
-      'Gottlob Frege (1848-1925)',
-      'Bertrand Russell (1872-1970)',
-      'G. E. Moore (1873-1958)',
-      'Ludwig Wittgenstein (1889-1951)',
+      'Bernard Bolzano (1781 - 1848)',
+      'Gottlob Frege (1848 - 1925)',
+      'Bertrand Russell (1872 - 1970)',
+      'G. E. Moore (1873 - 1958)',
+      'Ludwig Wittgenstein (1889 - 1951)',
     ], [...ANALYTIC, 'Early Analytic Philosophy (1870s - 1930s)']),
-    refileEach(ANALYTIC, ['Rudolf Carnap (1891-1970)'], [...ANALYTIC, 'Logical Positivism (1920s - 1950s)']),
-    refileEach(ANALYTIC, ['Alfred Tarski (1901-1983)', 'Kurt Gödel (1906-1978)'], [...ANALYTIC, 'Philosophy of Logic and Mathematics (20th c - present)']),
-    refileEach(ANALYTIC, ['P. F. Strawson (1919-2006)'], [...ANALYTIC, 'Ordinary Language Philosophy (1940s - 1960s)']),
-    refileEach(ANALYTIC, ['Willard Van Orman Quine (1908-2000)', 'Donald Davidson (1917-2003)', 'Saul Kripke (1940-2022)', 'David Lewis (1941-2001)'], [...ANALYTIC, 'Philosophy of Language (20th c - present)']),
-    refileEach(ANALYTIC, ['Hilary Putnam (1926-2016)'], [...ANALYTIC, 'Philosophy of Mind (20th c - present)']),
-    refileEach(ANALYTIC, ['Wilfrid Sellars (1912-1989)', 'Edmund Gettier (1927-2021)'], [...ANALYTIC, 'Analytic Epistemology (20th c - present)']),
-    refileEach(ANALYTIC, ['Bernard Williams (1929-2003)', 'Derek Parfit (1942-2017)'], [...ANALYTIC, 'Analytic Ethics (20th c - present)']),
+    refileEach(ANALYTIC, ['Rudolf Carnap (1891 - 1970)'], [...ANALYTIC, 'Logical Positivism (1920s - 1950s)']),
+    refileEach(ANALYTIC, ['Alfred Tarski (1901 - 1983)', 'Kurt Gödel (1906 - 1978)'], [...ANALYTIC, 'Philosophy of Logic and Mathematics (20th c - present)']),
+    refileEach(ANALYTIC, ['P. F. Strawson (1919 - 2006)'], [...ANALYTIC, 'Ordinary Language Philosophy (1940s - 1960s)']),
+    refileEach(ANALYTIC, ['Willard Van Orman Quine (1908 - 2000)', 'Donald Davidson (1917 - 2003)', 'Saul Kripke (1940 - 2022)', 'David Lewis (1941 - 2001)'], [...ANALYTIC, 'Philosophy of Language (20th c - present)']),
+    refileEach(ANALYTIC, ['Hilary Putnam (1926 - 2016)'], [...ANALYTIC, 'Philosophy of Mind (20th c - present)']),
+    refileEach(ANALYTIC, ['Wilfrid Sellars (1912 - 1989)', 'Edmund Gettier (1927 - 2021)'], [...ANALYTIC, 'Analytic Epistemology (20th c - present)']),
+    refileEach(ANALYTIC, ['Bernard Williams (1929 - 2003)', 'Derek Parfit (1942 - 2017)'], [...ANALYTIC, 'Analytic Ethics (20th c - present)']),
     {
-      refile: [[...AMERICAN_POLITICAL, 'Walter Lippmann (1889-1974)'], [...CONTEMPORARY_POLITICAL, 'Isaiah Berlin (1909-1997)']],
+      refile: [[...AMERICAN_POLITICAL, 'Walter Lippmann (1889 - 1974)'], [...CONTEMPORARY_POLITICAL, 'Isaiah Berlin (1909 - 1997)']],
       into: [...CONTEMPORARY_POLITICAL, 'Classical Liberalism (17th c - present)'],
     },
-    refileEach(CONTEMPORARY_POLITICAL, ['Alexis de Tocqueville (1805-1859)', 'Hannah Arendt (1906-1975)'], [...CONTEMPORARY_POLITICAL, 'Civic Republicanism (15th c - present)']),
-    refileEach(CONTEMPORARY_POLITICAL, ['Leo Strauss (1899-1973)', 'Michael Oakeshott (1901-1990)'], [...CONTEMPORARY_POLITICAL, 'Conservatism (18th c - present)']),
-    refileEach(CONTEMPORARY_POLITICAL, ['Ayn Rand (1905-1982)'], [...CONTEMPORARY_POLITICAL, 'Objectivism (1940s - present)']),
+    refileEach(CONTEMPORARY_POLITICAL, ['Alexis de Tocqueville (1805 - 1859)', 'Hannah Arendt (1906 - 1975)'], [...CONTEMPORARY_POLITICAL, 'Civic Republicanism (15th c - present)']),
+    refileEach(CONTEMPORARY_POLITICAL, ['Leo Strauss (1899 - 1973)', 'Michael Oakeshott (1901 - 1990)'], [...CONTEMPORARY_POLITICAL, 'Conservatism (18th c - present)']),
+    refileEach(CONTEMPORARY_POLITICAL, ['Ayn Rand (1905 - 1982)'], [...CONTEMPORARY_POLITICAL, 'Objectivism (1940s - present)']),
     refileEach(CONTEMPORARY_POLITICAL, ['Charles Taylor (1931-present)'], [...CONTEMPORARY_POLITICAL, 'Communitarianism (1980s - present)']),
     {
-      refile: [[...AMERICAN_POLITICAL, 'John Rawls (1921-2002)'], [...CONTEMPORARY_POLITICAL, 'Martha Nussbaum (1947-present)']],
+      refile: [[...AMERICAN_POLITICAL, 'John Rawls (1921 - 2002)'], [...CONTEMPORARY_POLITICAL, 'Martha Nussbaum (1947-present)']],
       into: [...AMERICAN_POLITICAL, 'Liberal Egalitarianism (1970s - present)'],
     },
-    refileEach(CONTINENTAL, ['Simone Weil (1909-1943)', 'René Girard (1923-2015)'], [...CONTINENTAL, 'Christian Platonism and Religious Thought (20th c)']),
+    refileEach(CONTINENTAL, ['Simone Weil (1909 - 1943)', 'René Girard (1923 - 2015)'], [...CONTINENTAL, 'Christian Platonism and Religious Thought (20th c)']),
   ],
   13: [
     // Pre-Socratic figures new to schools a stored map may already have expanded.
@@ -538,8 +551,8 @@ export const STRUCTURAL_MIGRATIONS_BY_VERSION = {
     // saved from the label editor is custom, so it showed none of them.
     ...addEachToEveryCopy([...EARLY_AFRICANA, 'Ptahhotep (c. 24th c BC)'], ['Ma\'at']),
     ...addEachToEveryCopy([...EARLY_AFRICANA, 'Anton Wilhelm Amo (c. 1703-c. 1759)'], ['Impassivity of the Mind']),
-    ...addEachToEveryCopy([...EARLY_AFRICANA, 'Frederick Douglass (1818-1895)'], ['Composite Nationality']),
-    ...addEachToEveryCopy([...EARLY_AFRICANA, 'W. E. B. Du Bois (1868-1963)'], ['Double Consciousness', 'Psychological Wage', 'Talented Tenth']),
+    ...addEachToEveryCopy([...EARLY_AFRICANA, 'Frederick Douglass (1818 - 1895)'], ['Composite Nationality']),
+    ...addEachToEveryCopy([...EARLY_AFRICANA, 'W. E. B. Du Bois (1868 - 1963)'], ['Double Consciousness', 'Psychological Wage', 'Talented Tenth']),
     ...addEachToEveryCopy([...VEDIC, 'Yajnavalkya (8th c BC)'], ['Atman', 'Atman-Brahman Identity', 'Karma', 'Neti Neti']),
     ...addEachToEveryCopy([...DAOISM, 'Laozi (Lao Tzu) (6th c BC)'], ['Dao', 'Wu Wei', 'Ziran']),
     ...addEachToEveryCopy([...DAOISM, 'Zhuangzi (Chuang Tzu) (369 BC - 286 BC)'], ['Butterfly Dream', 'Cook Ding', 'Happy Fish Debate', 'Perspectivism (Qiwulun)', 'Usefulness of the Useless']),
@@ -806,12 +819,12 @@ export const STRUCTURAL_MIGRATIONS_BY_VERSION = {
         'Korean Philosophy (7th c - 19th c)',
         'Golden Age Islamic Philosophy (8th c - 13th c)',
         'Medieval Indian Philosophy (8th c - 18th c)',
-        'Classical and Medieval Japanese Philosophy (794-1603)',
+        'Classical and Medieval Japanese Philosophy (794 - 1603)',
         'Post-Classical Islamic Philosophy (13th c - 19th c)',
         'Western Renaissance Philosophy (15th c - 16th c)',
         'Latin American and Iberian Philosophy (16th c - 21st c)',
         'Early Modern Western Philosophy (17th c - 18th c)',
-        'Edo Japanese Philosophy (1603-1868)',
+        'Edo Japanese Philosophy (1603 - 1868)',
         'Late Modern Western Philosophy (19th c)',
         'Modern Indian Philosophy (19th c - 21st c)',
         'Modern Japanese Philosophy (19th c - 21st c)',
@@ -824,7 +837,7 @@ export const STRUCTURAL_MIGRATIONS_BY_VERSION = {
     { reorder: PYTHAGOREAN, labels: ['Pythagoras of Samos (570 BC - 495 BC)', 'Philolaus (~470 BC - ~385 BC)'] },
     {
       reorder: THOMISM,
-      labels: ['St. Thomas Aquinas (1225-1274)', 'Cardinal Cajetan (1469-1534)', 'Francisco Suárez (1548-1617)', 'Neo-Thomism (19th c - present)', 'Karl Rahner (1904-1984)'],
+      labels: ['St. Thomas Aquinas (1225 - 1274)', 'Cardinal Cajetan (1469 - 1534)', 'Francisco Suárez (1548 - 1617)', 'Neo-Thomism (19th c - present)', 'Karl Rahner (1904 - 1984)'],
     },
     {
       reorder: LATE_MODERN,
@@ -839,7 +852,7 @@ export const STRUCTURAL_MIGRATIONS_BY_VERSION = {
         'Existentialism (19th c - present)',
         'British Idealism (1860s - 1920s)',
         'Process and Life Philosophy (1880s - present)',
-        'Depth Psychology/Analytical Psychology/Psychology of Religion (1880-1970)',
+        'Depth Psychology/Analytical Psychology/Psychology of Religion (1880 - 1970)',
       ],
     },
   ],
@@ -1412,7 +1425,11 @@ export const SUMMARY_MIGRATIONS_BY_VERSION = {
 // custom node into another node, as a structural `remove` does; with
 // `takeSummary` the kept node shows the duplicate's summary and keeps its own
 // as a note.
-// Use these only for custom nodes, which have no built-in text to fix.
+// An entry without `summary` matches whatever summary the node has.
+// A `markCustom` entry instead turns one stored built-in node, found by `id`
+// and `label`, into a custom node keeping the summary it shows, for a node
+// whose label the built-in taxonomy does not list, so no prune can drop it.
+// Use the other entries only for custom nodes, which have no built-in text to fix.
 export const NODE_EDITS_BY_VERSION = {
   9: [
     {
@@ -1493,6 +1510,20 @@ export const NODE_EDITS_BY_VERSION = {
       mergeInto: { id: 208, label: 'Cold War Era (1947 - 1991)' },
       takeSummary: true,
     },
+  ],
+  15: [
+    // History nodes stored as built-in under labels the taxonomy does not list.
+    { markCustom: true, id: 1374, label: 'Operation Dani (July)' },
+    { markCustom: true, id: 1375, label: 'Operation Yoav (Oct.)' },
+    { markCustom: true, id: 1376, label: 'Operation Hiram (Oct.)' },
+    { markCustom: true, id: 1377, label: 'Operation Horev (Dec. - Jan.)' },
+    { markCustom: true, id: 1449, label: 'Palestine Liberation Organization Founded (1964)' },
+    { markCustom: true, id: 1458, label: 'Iran\'s Axis of Resistance Formed (1979 - present)' },
+    { markCustom: true, id: 1459, label: 'Saudi Arabia\'s Conservative Sunni Wahabi Network Formed (1979)' },
+    { markCustom: true, id: 1460, label: 'Pakistan\'s Deobandi Network Formed (1980 - present)' },
+    { markCustom: true, id: 1466, label: 'Non-State Salafi-jihadist Extremist Groups Formed (1988 - present)' },
+    // Typo in a Personal node.
+    { id: 1976, label: 'Stigmatism', set: { label: 'Astigmatism' } },
   ],
 }
 
@@ -2165,8 +2196,12 @@ export const applyLabelMigrations = (mapNodes, topicSubdivisions = {}) => {
     .filter((version) => version > applied)
     .sort((a, b) => a - b)
     .map((version) => LABEL_MIGRATIONS_BY_VERSION[version])
-  const migrate = (label) => pending.reduce((current, renames) => renames[current] || current, label)
-  const belongsUnder = (label, parentLabel) => {
+  // A version is a map of old label to new, or a function of the label.
+  const renameOf = (renames, label) => (typeof renames === 'function' ? renames(label) : renames[label]) || label
+  const migrate = (label) => pending.reduce((current, renames) => renameOf(renames, current), label)
+  // A rename that only re-spaces the date range applies wherever the node is.
+  const belongsUnder = (label, parentLabel, oldLabel) => {
+    if (label === spaceDateRange(oldLabel)) return true
     const home = LABEL_MIGRATION_PARENTS[label]
     return home ? home.parent === parentLabel : (topicSubdivisions[parentLabel] || []).includes(label)
   }
@@ -2185,16 +2220,22 @@ export const applyLabelMigrations = (mapNodes, topicSubdivisions = {}) => {
     const label = migrate(node.label)
     const parentLabel = labelAfter.get(node.parentId)
     const allowed = isBuiltIn(node) || (LABEL_MIGRATION_PARENTS[label]?.custom && !node.isPersonal)
-    if (label !== node.label && allowed && parentLabel !== undefined && belongsUnder(label, parentLabel)) {
+    if (label !== node.label && allowed && parentLabel !== undefined && belongsUnder(label, parentLabel, node.label)) {
       labelAfter.set(node.id, label)
       renames.set(node.id, label)
     }
     queue.push(...(childrenByParent.get(node.id) || []))
   }
 
+  // Built-in children the owner took out stay out under their re-spaced labels.
+  const respaces = pending.includes(spaceDateRange)
   const nodes = mapNodes.map((node) => {
     if (isRoot(node)) return { ...node, labelMigrationVersion: LATEST_LABEL_MIGRATION_VERSION }
-    return renames.has(node.id) ? { ...node, label: renames.get(node.id) } : node
+    let migrated = renames.has(node.id) ? { ...node, label: renames.get(node.id) } : node
+    if (respaces && (node.excludedChildLabels || []).some((label) => spaceDateRange(label) !== label)) {
+      migrated = { ...migrated, excludedChildLabels: node.excludedChildLabels.map(spaceDateRange) }
+    }
+    return migrated
   })
   return { nodes, changed: true }
 }
@@ -2249,7 +2290,8 @@ const mergeCustomNode = (mapNodes, source, target, takeSummary) => {
   return nodes.map((node) => (orderOf.has(node.id) ? { ...node, order: orderOf.get(node.id) } : node))
 }
 
-export const applyNodeEdits = (mapNodes) => {
+// builtInSummary is as for applyStructuralMigrations.
+export const applyNodeEdits = (mapNodes, builtInSummary = () => '') => {
   if (!Array.isArray(mapNodes)) return { nodes: [], changed: false }
 
   const edits = Object.keys(NODE_EDITS_BY_VERSION)
@@ -2260,13 +2302,21 @@ export const applyNodeEdits = (mapNodes) => {
   let nodes = mapNodes
   const unedited = ({ id, label, summary }) => {
     const node = nodes.find((n) => n.id === id)
-    return node && node.isCustom === true && node.label === label && (node.summary || '') === summary ? node : null
+    return node && node.isCustom === true && node.label === label && (summary === undefined || (node.summary || '') === summary) ? node : null
   }
   const takePlaceOf = (node, other) => {
     const moved = withoutOrder({ ...node, label: other.label })
     return 'order' in other ? { ...moved, order: other.order } : moved
   }
   for (const edit of edits) {
+    if (edit.markCustom) {
+      const node = nodes.find((n) => n.id === edit.id && n.label === edit.label && !n.isCustom)
+      if (!node) continue
+      const summary = node.summary || builtInSummary(node.label)
+      const marked = summary ? { ...node, isCustom: true, summary } : { ...node, isCustom: true }
+      nodes = nodes.map((n) => (n.id === node.id ? marked : n))
+      continue
+    }
     if (edit.mergeInto) {
       const node = unedited(edit)
       const target = node && nodes.find((n) => n.id === edit.mergeInto.id && n.label === edit.mergeInto.label)
