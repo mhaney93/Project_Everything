@@ -1199,6 +1199,7 @@ function App() {
     const skipNextAutoSave = useRef(false);
     const suppressSaveUntil = useRef(0);
     const undoTimerRef = useRef(null);
+    const pendingFileDeleteRef = useRef(null); // { nodeId, file } whose permanent delete waits for the undo window to close
 
     // Helper for backend-driven node updates
     const setNodesFromBackend = (newNodes) => {
@@ -23086,6 +23087,8 @@ function App() {
     setNotification(null)
     mapsAPI.saveMap(nodesAfterDelete).catch(e => { if (e.conflict) return; console.error('Failed to save after delete:', e); setNotification({ message: 'Failed to save — changes may not persist after refresh.', type: 'error' }) })
 
+    flushPendingFileDelete()
+
     if (undoTimerRef.current) clearTimeout(undoTimerRef.current)
     undoTimerRef.current = setTimeout(() => {
       suppressSaveUntil.current = 0
@@ -23103,6 +23106,19 @@ function App() {
     if (undoTimerRef.current) clearTimeout(undoTimerRef.current)
     undoTimerRef.current = null
     suppressSaveUntil.current = 0
+
+    if (undoSnapshot.type === 'file-delete') {
+      // The server delete is still pending, so cancelling it is enough to bring the file back.
+      const { nodeId, file, index } = undoSnapshot
+      pendingFileDeleteRef.current = null
+      setNodeFiles((prev) => {
+        const list = (prev[nodeId] || []).filter((f) => f.id !== file.id)
+        return { ...prev, [nodeId]: [...list.slice(0, index), file, ...list.slice(index)] }
+      })
+      setUndoSnapshot(null)
+      setNotification(null)
+      return
+    }
 
     let restoredNodes
     if (undoSnapshot.type === 'note-delete') {
@@ -23516,6 +23532,7 @@ function App() {
       suppressSaveUntil.current = Date.now() + 6000
       setUndoSnapshot({ type: 'note-delete', nodeId, note: noteToDelete, message: `${noteLabel} deleted.` })
       mapsAPI.saveMap(nodesAfter).catch(e => console.error('Failed to save after delete:', e))
+      flushPendingFileDelete()
       if (undoTimerRef.current) clearTimeout(undoTimerRef.current)
       undoTimerRef.current = setTimeout(() => {
         suppressSaveUntil.current = 0
@@ -23916,6 +23933,7 @@ function App() {
     suppressSaveUntil.current = Date.now() + 6000
     setUndoSnapshot({ type: 'grid-row-delete', nodeId, gridId, rowIdx, rowData, rowHeight, message: 'Row deleted.' })
     mapsAPI.saveMap(nodesAfter).catch(e => console.error('Failed to save after delete:', e))
+    flushPendingFileDelete()
     if (undoTimerRef.current) clearTimeout(undoTimerRef.current)
     undoTimerRef.current = setTimeout(() => {
       suppressSaveUntil.current = 0
@@ -23953,6 +23971,7 @@ function App() {
     suppressSaveUntil.current = Date.now() + 6000
     setUndoSnapshot({ type: 'grid-col-delete', nodeId, gridId, colIdx, colData, colWidth, message: 'Column deleted.' })
     mapsAPI.saveMap(nodesAfter).catch(e => console.error('Failed to save after delete:', e))
+    flushPendingFileDelete()
     if (undoTimerRef.current) clearTimeout(undoTimerRef.current)
     undoTimerRef.current = setTimeout(() => {
       suppressSaveUntil.current = 0
@@ -24176,18 +24195,55 @@ function App() {
     }
   }
 
-  const handleFileDelete = async (nodeId, fileId) => {
-    try {
-      await filesAPI.deleteFile(fileId)
+  // Permanently deletes the file whose undo window is open (if any). Returns the request promise.
+  const flushPendingFileDelete = () => {
+    const pending = pendingFileDeleteRef.current
+    if (!pending) return Promise.resolve()
+    pendingFileDeleteRef.current = null
+    return filesAPI.deleteFile(pending.file.id).catch((err) => {
+      console.error('File delete error:', err)
       setNodeFiles((prev) => ({
         ...prev,
-        [nodeId]: (prev[nodeId] || []).filter((f) => f.id !== fileId)
+        [pending.nodeId]: [...(prev[pending.nodeId] || []).filter((f) => f.id !== pending.file.id), pending.file]
       }))
-    } catch (err) {
-      console.error('File delete error:', err)
-      alert(`Failed to delete file: ${err.message}`)
-    }
+      setNotification({ message: `Failed to delete file: ${err.message}`, type: 'error' })
+    })
   }
+
+  const handleFileDelete = (nodeId, fileId) => {
+    const files = nodeFiles[nodeId] || []
+    const index = files.findIndex((f) => f.id === fileId)
+    if (index === -1) return
+    const file = files[index]
+
+    setNodeFiles((prev) => ({
+      ...prev,
+      [nodeId]: (prev[nodeId] || []).filter((f) => f.id !== fileId)
+    }))
+
+    // Hide the file now, but hold off on the permanent delete until the undo window closes.
+    flushPendingFileDelete()
+    pendingFileDeleteRef.current = { nodeId, file }
+    suppressSaveUntil.current = 0
+    setUndoSnapshot({ type: 'file-delete', nodeId, file, index, message: `"${file.originalFilename}" deleted.` })
+    if (undoTimerRef.current) clearTimeout(undoTimerRef.current)
+    undoTimerRef.current = setTimeout(() => {
+      flushPendingFileDelete()
+      setUndoSnapshot(null)
+    }, 5000)
+  }
+
+  // If the page is closed during a file's undo window, still finish the delete.
+  useEffect(() => {
+    const onPageHide = () => {
+      const pending = pendingFileDeleteRef.current
+      if (!pending) return
+      pendingFileDeleteRef.current = null
+      filesAPI.deleteFile(pending.file.id, { keepalive: true }).catch(() => {})
+    }
+    window.addEventListener('pagehide', onPageHide)
+    return () => window.removeEventListener('pagehide', onPageHide)
+  }, [])
 
   const handleFileRename = async (nodeId, fileId, newName) => {
     const trimmed = newName.trim()
@@ -24744,6 +24800,12 @@ function App() {
   }
 
   const handleLogout = async () => {
+    if (pendingFileDeleteRef.current) {
+      if (undoTimerRef.current) clearTimeout(undoTimerRef.current)
+      undoTimerRef.current = null
+      setUndoSnapshot(null)
+      await flushPendingFileDelete()
+    }
     try {
       await authAPI.logout()
     } catch (err) {
@@ -27855,7 +27917,7 @@ function App() {
           <button className="undo-toast-button" type="button" onClick={handleUndoDelete}>
             Undo
           </button>
-          <button className="undo-toast-close" type="button" onClick={() => { if (undoTimerRef.current) clearTimeout(undoTimerRef.current); suppressSaveUntil.current = 0; setUndoSnapshot(null); mapsAPI.saveMap(nodesRef.current).catch(() => {}) }} aria-label="Dismiss">
+          <button className="undo-toast-close" type="button" onClick={() => { if (undoTimerRef.current) clearTimeout(undoTimerRef.current); flushPendingFileDelete(); suppressSaveUntil.current = 0; setUndoSnapshot(null); mapsAPI.saveMap(nodesRef.current).catch(() => {}) }} aria-label="Dismiss">
             ✕
           </button>
         </div>

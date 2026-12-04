@@ -160,10 +160,11 @@ export const filesAPI = {
     return data;
   },
 
-  deleteFile: async (fileId) => {
+  deleteFile: async (fileId, { keepalive = false } = {}) => {
     const res = await fetch(`${API_BASE_URL}/files/${fileId}`, {
       ...defaultFetchOptions,
       method: 'DELETE',
+      keepalive,
     });
     const data = await res.json();
     if (!res.ok) throw new Error(data.error);
