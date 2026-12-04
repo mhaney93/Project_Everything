@@ -1350,9 +1350,13 @@ test('production map 7 puts every orphan back in the tree without losing a summa
   // Unique content moves under its built-in parent, keeping its summary.
   assert.deepEqual(childrenOf(1787), [1268, 1269])
   assert.deepEqual(childrenOf(1812), [1285, 1286, 1287])
-  // The hidden Mossad theory is not restored.
-  assert.deepEqual(childrenOf(1816), [])
-  assert.equal(nodes.some((n) => n.label === 'Mossad Killed Kennedy'), false)
+  // The hidden Mossad copy is not restored; migration 42 adds a fresh,
+  // collapsed built-in one under the stored Alternate Theories instead.
+  assert.equal(node(1284), undefined)
+  const mossad = nodes.filter((n) => n.label === 'Mossad Killed Kennedy')
+  assert.equal(mossad.length, 1)
+  assert.deepEqual(childrenOf(1816), [mossad[0].id])
+  assert.equal(mossad[0].summary, undefined)
   const aliyahs = nodes.filter((n) => n.label === 'Aliyahs (1882 - 1948)')
   assert.equal(aliyahs.length, 1)
   assert.equal(aliyahs[0].parentId, 1508)
@@ -1499,8 +1503,8 @@ test('the stale-child prune keeps a retired branch whose summary the owner edite
   assert.equal(removeStalePredefinedChildren(nodes, TOPIC_SUBDIVISIONS, builtInText).changed, false)
 })
 
-test('Alternate Theories lists no built-in children, so expanding it adds no Mossad Killed Kennedy', () => {
-  assert.deepEqual([...TOPIC_SUBDIVISIONS['Alternate Theories']], [])
+test('Alternate Theories lists Mossad Killed Kennedy as its only built-in child', () => {
+  assert.deepEqual([...TOPIC_SUBDIVISIONS['Alternate Theories']], ['Mossad Killed Kennedy'])
 })
 
 const ARCHIVED_MOSSAD = () => map7Orphans().find((n) => n.id === 1284)
@@ -1517,7 +1521,7 @@ test('a hidden Mossad Killed Kennedy holding only the archived or built-in text 
   }
 })
 
-test('a hidden Mossad Killed Kennedy holding owner content is left untouched', () => {
+test('a hidden Mossad Killed Kennedy holding owner content moves, intact, under Alternate Theories', () => {
   const variants = [
     [{ id: 90, label: 'Mossad Killed Kennedy', parentId: 89, hidden: true, summary: 'My own edited words.' }],
     [{ id: 90, label: 'Mossad Killed Kennedy', parentId: 89, hidden: true, notes: [{ id: 'note-m', text: 'mine', level: 0 }] }],
@@ -1533,7 +1537,12 @@ test('a hidden Mossad Killed Kennedy holding owner content is left untouched', (
   for (const hidden of variants) {
     const before = [...buildMap(['Everything', [['Alternate Theories']]]), ...hidden]
     const { nodes } = applyStructuralMigrations(before, appSummary, TOPIC_SUBDIVISIONS)
-    for (const n of hidden) assert.deepEqual(nodes.find((m) => m.id === n.id), n)
+    const alternate = nodes.find((n) => n.label === 'Alternate Theories')
+    // Its home now lists it, so the orphan is rehomed there, not duplicated.
+    assert.deepEqual(nodes.filter((n) => n.label === 'Mossad Killed Kennedy').map((n) => n.id), [90])
+    assert.deepEqual(nodes.find((m) => m.id === 90), { ...hidden[0], parentId: alternate.id })
+    for (const n of hidden.slice(1)) assert.deepEqual(nodes.find((m) => m.id === n.id), n)
+    assert.deepEqual(orphansOf(nodes), [])
   }
 })
 
@@ -2664,12 +2673,13 @@ test('production map 7 keeps one copy of each duplicated node', () => {
   const childrenOf = (id) => nodes.filter((n) => n.parentId === id).map((n) => n.id).sort((a, b) => a - b)
 
   for (const id of DEDUPE_REMOVED) assert.equal(node(id), undefined, byId.get(id).label)
-  // The only new nodes are built-in ones migrations 34, 36 and 40 add under
-  // Philosophy, Computer Science, Mathematics and the Late Modern Period, each
-  // where the taxonomy lists it.
+  // The only new nodes are built-in ones migrations 34, 36, 40 and 42 add
+  // under Philosophy, Computer Science, Mathematics, the Late Modern Period,
+  // the Post-World War II Era and Alternate Theories, each where the taxonomy
+  // lists it.
   const added = nodes.filter((n) => !byId.has(n.id))
   for (const n of added) {
-    assert.ok(/ > (Philosophy|Computer Science|Mathematics|Late Modern Period \(1789 - 1945\)) > /.test(pathOf(nodes, n)), pathOf(nodes, n))
+    assert.ok(/ > (Philosophy|Computer Science|Mathematics|Late Modern Period \(1789 - 1945\)|Post-World War II Era \(1945 - 1947\)|Alternate Theories) > /.test(pathOf(nodes, n)), pathOf(nodes, n))
     assert.ok(TOPIC_SUBDIVISIONS[nodes.find((p) => p.id === n.parentId).label].includes(n.label), pathOf(nodes, n))
   }
   assert.equal(nodes.length - added.length, before.length - DEDUPE_REMOVED.length)
@@ -4245,7 +4255,8 @@ test('no built-in label writes a year range without spaces', () => {
 // Kennedy's 1957 Algeria speech under the Algerian War of Independence.
 test('the American Civil War section is one tree with a summary on every node', () => {
   const walk = (label) => [label, ...(TOPIC_SUBDIVISIONS[label] || []).flatMap(walk)]
-  const labels = [...walk('America (1789 - 1945)'), "Kennedy's Algeria Speech (1957)"]
+  const labels = walk('America (1789 - 1945)')
+  assert.ok(appSummary("Kennedy's Algeria Speech (1957)"))
   for (const label of labels) {
     const parents = Object.keys(TOPIC_SUBDIVISIONS).filter((k) => TOPIC_SUBDIVISIONS[k].includes(label))
     assert.equal(parents.length, 1, label)
@@ -4265,4 +4276,86 @@ test('a map saved before the American Civil War stores America (1789 - 1945) in 
   assert.equal(america.length, 1)
   assert.equal(america[0].parentId, late.id)
   assert.equal(normalize(nodes, appSummary).changed, false)
+})
+
+// Migration 42: the Mossad Killed Kennedy theory under Alternate Theories, as
+// means, motive, opportunity and evidence, with Angleton's career and the
+// HTLINGUAL timeline. Existing nodes are cross-listed, not copied.
+const MOSSAD_CROSS_LINKS = [
+  'X-2 Counterintelligence Branch (1943 - 1945)', 'Strategic Services Unit (1945 - 1946)', 'Central Intelligence Group (1946 - 1947)',
+  'Operation Underworld (1942 - 1945)', 'CIA Assassination Plots Against Castro',
+  'Meyer Lansky (1902 - 1983)', 'Benjamin "Bugsy" Siegel (1906 - 1947)', 'Mickey Cohen (1913 - 1976)', 'Weapons Procurement / Rekhesh (1945 - 1948)',
+  'Allen Dulles Replaced by John McCone (1961)', 'Bay of Pigs Invasion (1961)', 'Operation Northwoods (1962)', 'Cuban Missile Crisis (1962)',
+  'Chicago Outfit', "Kennedy's Algeria Speech (1957)", 'Dimona Nuclear Reactor (1958 - 1964)', 'Law of Return (1950)',
+  'Kennedy-Ben-Gurion Dimona Negotiations (1961 - 1963)', 'Dimona Reactor Goes Critical (1963)', "James Angleton's Testimony",
+  'Assassination of Lord Moyne (1944)', 'Lavon Affair (1954)', 'NUMEC Affair (1965)', 'USS Liberty Incident (1967)',
+]
+
+test('the Mossad Killed Kennedy theory is one tree with a summary on every node, sharing existing nodes', () => {
+  const parentsOf = (label) => Object.keys(TOPIC_SUBDIVISIONS).filter((k) => TOPIC_SUBDIVISIONS[k].includes(label))
+  const theory = []
+  const walk = (label) => {
+    theory.push(label)
+    if (!MOSSAD_CROSS_LINKS.includes(label)) for (const child of TOPIC_SUBDIVISIONS[label] || []) walk(child)
+  }
+  walk('Mossad Killed Kennedy')
+  assert.deepEqual([...TOPIC_SUBDIVISIONS['Mossad Killed Kennedy']], ['Means|mossad', 'Motive|mossad', 'Opportunity|mossad', 'Evidence for Israeli Involvement'])
+  for (const label of theory) {
+    assert.ok(appSummary(label), label)
+    assert.ok((TOPIC_SUBDIVISIONS[label] || []).length <= 6, label)
+    // A cross-listed node keeps its own home and sits once in the theory.
+    const inTheory = parentsOf(label).filter((parent) => theory.includes(parent))
+    // Angleton's Israeli liaison is both a career step and the theory's opportunity.
+    const listings = label === 'Liaison with Israeli Intelligence (1951 - 1974)' ? 2 : 1
+    if (label !== 'Mossad Killed Kennedy') assert.equal(inTheory.length, listings, label)
+    if (MOSSAD_CROSS_LINKS.includes(label)) assert.ok(parentsOf(label).length >= 2, label)
+    else if (listings === 2) assert.equal(parentsOf(label).length, 2, label)
+    else assert.equal(parentsOf(label).length, 1, label)
+  }
+  for (const label of MOSSAD_CROSS_LINKS) assert.ok(theory.includes(label), label)
+  assert.deepEqual(parentsOf('X-2 Counterintelligence Branch (1943 - 1945)'), ['OSS (1942 - 1945)', 'Angleton in the OSS (1943 - 1945)'])
+  for (const { add, under } of STRUCTURAL_MIGRATIONS_BY_VERSION[42]) assert.ok(TOPIC_SUBDIVISIONS[under.at(-1)].includes(add), add)
+})
+
+// The live admin map (2026-12-04): a custom JFK assassination node holding a
+// stored, empty Alternate Theories, and an expanded Post-World War II Era.
+const alternateTheoriesMap = (alternateChildren = []) => buildMap(['Everything', [['Humanities', [['History', [['Modern Era (1453 - present)', [['Contemporary Period (1945 - present)', [
+  ['Post-World War II Era (1945 - 1947)', [['Iron Curtain Speech (1946)', [], { hidden: true }], ['Indian and Pakistani Independence (1947)', [], { hidden: true }]]],
+  ['Assassination of President John F. Kennedy (1963)', [['Alternate Theories', alternateChildren, { hidden: true }]], { isCustom: true }],
+]]]]]]]]]])
+
+test('a map saved before the Mossad theory stores it under Alternate Theories, and the new agencies in the Post-World War II Era, once', () => {
+  const { nodes, changed } = normalize(alternateTheoriesMap(), appSummary)
+  assert.equal(changed, true)
+  const alternate = nodes.find((n) => n.label === 'Alternate Theories')
+  const mossad = nodes.filter((n) => n.label === 'Mossad Killed Kennedy')
+  assert.equal(mossad.length, 1)
+  assert.equal(mossad[0].parentId, alternate.id)
+  assert.equal(mossad[0].hidden, true)
+  const postWar = nodes.find((n) => n.label === 'Post-World War II Era (1945 - 1947)')
+  for (const label of ['Strategic Services Unit (1945 - 1946)', 'Central Intelligence Group (1946 - 1947)']) {
+    assert.deepEqual(nodes.filter((n) => n.label === label).map((n) => n.parentId), [postWar.id], label)
+  }
+  assert.deepEqual(orphansOf(nodes), [])
+  assert.equal(normalize(nodes, appSummary).changed, false)
+})
+
+test('a map whose Alternate Theories already holds a Mossad theory gets no second copy', () => {
+  for (const existing of [
+    ['Mossad Killed Kennedy', [], { hidden: true }],
+    ['Mossad Killed Kennedy', [['Means|mossad', [['My Lead', [], { isCustom: true }]]]]],
+    ['Mossad Killed Kennedy', [['Israel', [['Means', [], { isCustom: true }]], { isCustom: true }]], { isCustom: true, summary: 'Mine.' }],
+  ]) {
+    const before = alternateTheoriesMap([existing])
+    const { nodes } = normalize(before, appSummary)
+    assert.equal(nodes.filter((n) => n.label === 'Mossad Killed Kennedy').length, 1)
+    for (const n of before.filter((m) => m.isCustom)) assert.deepEqual(nodes.find((m) => m.id === n.id), n)
+    assert.equal(normalize(nodes, appSummary).changed, false)
+  }
+})
+
+test('a custom node the owner put under Alternate Theories keeps it from gaining the Mossad theory unasked', () => {
+  const before = alternateTheoriesMap([['My Own Theory', [], { isCustom: true }]])
+  const { nodes } = normalize(before, appSummary)
+  assert.equal(nodes.some((n) => n.label === 'Mossad Killed Kennedy'), false)
 })

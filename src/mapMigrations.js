@@ -1317,6 +1317,17 @@ export const STRUCTURAL_MIGRATIONS_BY_VERSION = {
     // the levels above it and its new siblings are stored as expanding would.
     refileEach(JUNG_ANALYTICAL_PSYCHOLOGY, ['Shadow Aspect'], [...JUNG_ANALYTICAL_PSYCHOLOGY, 'Jungian Archetypes|Analytical Psychology', 'The Archetypes of Orientation']),
   ],
+  42: [
+    // The Mossad Killed Kennedy theory returns under Alternate Theories, laid
+    // out as means, motive, opportunity and evidence. Alternate Theories was
+    // stored empty, so the theory is added there even with nothing stored
+    // under it; its subtree appears when it is expanded. The new homes of
+    // the Strategic Services Unit, Central Intelligence Group and NUMEC
+    // Affair join their stored parents.
+    ...addEachToEveryCopy(['Assassination of President John F. Kennedy (1963)', 'Alternate Theories'], ['Mossad Killed Kennedy']),
+    ...addEach(['Contemporary Period (1945 - present)', 'Post-World War II Era (1945 - 1947)'], ['Strategic Services Unit (1945 - 1946)', 'Central Intelligence Group (1946 - 1947)']),
+    ...addEach(['America during the Cold War Era (1947 - 1991)', "American Concerns over Israel's Nuclear Program (1960 - 1991)"], ['NUMEC Affair (1965)']),
+  ],
 }
 
 // Each entry rewrites a stored summary on a node with `label` only while it
