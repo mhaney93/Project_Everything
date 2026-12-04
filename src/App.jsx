@@ -996,44 +996,166 @@ const ORDERED_CHILDREN_PARENTS = new Set([
   'Steps|Dopamine Cycle',
 ]);
 
-// Topic keywords for semantic search fallback - helps suggest related topics when no exact match
+// Common words ignored when matching search queries against TOPIC_KEYWORDS
+const KEYWORD_STOP_WORDS = new Set([
+  'a', 'an', 'and', 'are', 'as', 'at', 'be', 'by', 'do', 'does', 'for', 'from', 'how', 'in', 'is', 'it',
+  'of', 'on', 'or', 'the', 'to', 'vs', 'was', 'what', 'when', 'where', 'who', 'why', 'with',
+])
+
+// Topic keywords for semantic search fallback - helps suggest related topics when no exact match.
+// Keys must be display labels of topics in the map. Keywords are lowercase; single words of 5 or
+// fewer letters only match exactly, so include short plurals and synonyms explicitly.
 const TOPIC_KEYWORDS = {
-  'Philosophy': ['metaphysic', 'epistem', 'ethics', 'logic', 'ontology', 'kant', 'plato', 'aristotle', 'descartes', 'hume', 'locke', 'spinoza', 'nietzsche', 'wittgenstein', 'phenomenology', 'hermeneutic', 'moral philosophy', 'political philosophy', 'philosophy of mind', 'ancient philosophy', 'modern philosophy', 'continental philosophy', 'analytic philosophy'],
-  'Metaphysics': ['being', 'substance', 'exist', 'reality', 'essence', 'modal', 'necessity', 'abstract', 'universal', 'free will', 'mind body', 'personal identity'],
-  'Epistemology': ['knowledge', 'justify', 'belief', 'truth', 'reason', 'empiric', 'rational', 'induction', 'deduction', 'skeptic', 'theory of knowledge', 'justified true belief'],
-  'Ethics': ['moral', 'virtue', 'value', 'right', 'wrong', 'good', 'duty', 'consequent', 'utilit', 'deontolog', 'moral philosophy', 'virtue ethics', 'applied ethics', 'moral theory'],
-  'Aesthetics': ['beauty', 'art', 'taste', 'sublime', 'aesthetic', 'judgment', 'form', 'expression', 'creative', 'philosophy of art', 'aesthetic experience'],
-  'Logic': ['argument', 'premise', 'conclusion', 'valid', 'fallacy', 'symbolic', 'propositional', 'predicate', 'formal logic', 'symbolic logic', 'logical reasoning'],
-  'Political Philosophy': ['government', 'state', 'power', 'rights', 'freedom', 'justice', 'law', 'democracy', 'politics', 'authority', 'social contract', 'sovereignty', 'constitution', 'political theory', 'civil rights', 'human rights'],
-  
-  'Biology': ['organism', 'genetic', 'cell', 'evolution', 'species', 'anatomy', 'physiology', 'reproductive', 'penis', 'vagina', 'breast', 'uterus', 'ovary', 'testis', 'dna', 'protein', 'enzyme', 'metabolism', 'photosynthesis', 'biodiversity', 'ecology', 'mutation', 'blood', 'heart', 'lung', 'kidney', 'liver', 'brain', 'nerve', 'muscle', 'bone', 'tissue', 'cell biology', 'molecular biology', 'evolutionary biology', 'marine biology', 'human biology', 'natural selection'],
-  'Chemistry': ['chemical', 'molecule', 'element', 'compound', 'reaction', 'atom', 'periodic', 'carbon', 'hydrogen', 'bond', 'oxidation', 'crystalline', 'ionic', 'valence', 'electrolyte', 'organic chemistry', 'inorganic chemistry', 'physical chemistry', 'chemical reaction', 'periodic table'],
-  'Physics': ['motion', 'energy', 'force', 'quantum', 'relativity', 'gravity', 'wave', 'particle', 'einstein', 'newtonian', 'acceleration', 'velocity', 'momentum', 'thermodynamic', 'electromag', 'quantum mechanics', 'quantum physics', 'theory of relativity', 'general relativity', 'special relativity', 'particle physics', 'nuclear physics', 'classical mechanics'],
-  'Mathematics': ['number', 'algebra', 'geometry', 'calculus', 'equation', 'theorem', 'proof', 'probability', 'linear', 'matrix', 'trigonometry', 'topology', 'set theory', 'function', 'integral', 'derivative', 'number theory', 'abstract algebra', 'differential equations', 'linear algebra'],
-  'Astronomy': ['space', 'star', 'planet', 'galaxy', 'cosmic', 'universe', 'asteroid', 'satellite', 'nebula', 'black hole', 'constellation', 'orbit', 'celestial', 'meteor', 'solar system', 'milky way', 'outer space', 'planetary science'],
-  'Earth Science': ['geology', 'earth', 'weather', 'climate', 'mineral', 'rock', 'plate tectonics', 'volcano', 'earthquake', 'erosion', 'atmosphere', 'ocean', 'soil', 'climate change', 'global warming', 'natural disaster', 'earth science'],
-  
-  'History': ['ancient', 'medieval', 'modern', 'era', 'period', 'century', 'war', 'civilization', 'revolution', 'empire', 'dynasty', 'renaissance', 'industrial', 'historical', 'world war', 'civil war', 'cold war', 'ancient history', 'modern history', 'medieval period', 'ancient greece', 'ancient rome', 'ancient egypt', 'world history', 'european history', 'american history', 'industrial revolution', 'french revolution'],
-  'Religious Studies': ['religion', 'theology', 'faith', 'spiritual', 'church', 'prayer', 'sermon', 'scripture', 'god', 'divine', 'sacred', 'ritual', 'worship', 'doctrine', 'belief system', 'world religion', 'comparative religion', 'religious studies'],
-  'Western Religions': ['christianity', 'judaism', 'islam', 'church', 'torah', 'quran', 'theology', 'monotheistic', 'abrahamic religions', 'western religion'],
-  'Eastern Religions': ['buddhism', 'hinduism', 'taoism', 'confucian', 'zen', 'karma', 'dharma', 'meditation', 'enlightenment', 'eastern philosophy', 'eastern religion', 'zen buddhism'],
-  'Christianity': ['jesus', 'christ', 'gospel', 'church', 'trinity', 'salvation', 'cross', 'theology', 'sacrament', 'new testament', 'old testament', 'christian theology'],
-  'Islam': ['allah', 'muhammad', 'quran', 'mosque', 'jihad', 'shariah', 'five pillar', 'sunni', 'shia', 'islamic law', 'five pillars', 'islamic theology'],
-  'Buddhism': ['buddha', 'enlightenment', 'dharma', 'karma', 'meditation', 'nirvana', 'bodhisattva', 'zen', 'tibetan', 'buddhist philosophy', 'tibetan buddhism', 'zen buddhism'],
-  
-  'Psychology': ['mind', 'behavior', 'conscious', 'mental', 'cognitive', 'freud', 'brain', 'emotion', 'therapy', 'psyche', 'conditioning', 'perception', 'memory', 'development', 'personality', 'disorder', 'cognitive psychology', 'social psychology', 'developmental psychology', 'clinical psychology', 'mental health', 'behavioral psychology'],
-  'Neuroscience': ['brain', 'neural', 'cognitive', 'synapse', 'neuron', 'neurological', 'behavioral', 'cortex', 'cerebral', 'cognitive neuroscience', 'brain science', 'neural network'],
-  'Sociology': ['society', 'social', 'culture', 'community', 'group', 'institution', 'class', 'identity', 'network', 'conflict', 'structure', 'norm', 'social structure', 'social science', 'social theory', 'cultural sociology'],
-  'Anthropology': ['culture', 'human', 'society', 'ritual', 'kinship', 'ethnography', 'tribe', 'social structure', 'evolutionary', 'cultural anthropology', 'physical anthropology', 'human evolution'],
-  'Economics': ['market', 'trade', 'money', 'economy', 'business', 'price', 'supply', 'demand', 'investment', 'capital', 'labor', 'inflation', 'gdp', 'commerce', 'supply and demand', 'economic theory', 'market economy', 'free market', 'macroeconomics', 'microeconomics'],
-  
-  'Arts': ['art', 'visual', 'painting', 'sculpture', 'gallery', 'creative', 'aesthetic', 'design', 'craft', 'medium', 'composition', 'perspective', 'visual arts', 'fine arts', 'modern art', 'contemporary art', 'art history'],
-  'Visual Arts': ['painting', 'sculpture', 'drawing', 'graphics', 'color', 'form', 'perspective', 'composition', 'architecture', 'visual art', 'fine art', 'graphic design'],
-  'Performing Arts': ['theater', 'dance', 'performance', 'acting', 'stage', 'drama', 'script', 'choreography', 'performing art', 'theatre arts'],
-  'Music': ['musical', 'song', 'melody', 'harmony', 'composition', 'instrument', 'audio', 'rhythm', 'note', 'scale', 'tempo', 'orchestra', 'concert', 'classical music', 'jazz music', 'rock music', 'music theory', 'music history'],
-  'Literature': ['novel', 'poetry', 'writing', 'author', 'story', 'narrative', 'character', 'plot', 'fiction', 'prose', 'verse', 'metaphor', 'world literature', 'english literature', 'american literature', 'literary theory', 'creative writing'],
-  'Languages': ['language', 'linguistic', 'grammar', 'syntax', 'translation', 'dialect', 'communication', 'phonetic', 'semantic', 'etymology', 'vocabulary', 'second language', 'foreign language', 'language learning'],
-  'Statistics': ['data', 'probability', 'distribution', 'variance', 'mean', 'regression', 'sampling', 'hypothesis', 'correlation', 'statistical analysis', 'data analysis', 'probability theory'],
+  // Humanities
+  'Humanities': ['humanities', 'liberal arts', 'humanistic'],
+  'Philosophy': ['metaphysic', 'epistem', 'ontology', 'philosopher', 'philosophers', 'philosophical', 'wisdom', 'socrates', 'plato', 'aristotle', 'descartes', 'hume', 'locke', 'spinoza', 'leibniz', 'kant', 'hegel', 'nietzsche', 'kierkegaard', 'sartre', 'heidegger', 'wittgenstein', 'russell', 'phenomenology', 'hermeneutic', 'existentialism', 'existentialist', 'stoicism', 'stoic', 'stoics', 'nihilism', 'absurdism', 'rationalism', 'empiricism', 'pragmatism', 'meaning of life', 'ancient philosophy', 'modern philosophy', 'continental philosophy', 'analytic philosophy'],
+  'Metaphysics': ['metaphysical', 'substance', 'existence', 'reality', 'essence', 'necessity', 'universals', 'mind body', 'personal identity', 'materialism', 'physicalism', 'idealism', 'dualism', 'monism', 'determinism', 'causation', 'possible worlds'],
+  'Ontology': ['ontological', 'existence', 'categories', 'nominalism', 'realism', 'abstract objects'],
+  'Philosophy of Mind': ['consciousness', 'qualia', 'mind body', 'dualism', 'physicalism', 'functionalism', 'hard problem', 'intentionality', 'zombies', 'chinese room', 'mental states'],
+  'Free Will vs. Determinism': ['determinism', 'compatibilism', 'libertarian free will', 'predestination', 'fatalism', 'free will'],
+  'Epistemology': ['epistemological', 'epistemic', 'knowledge', 'justification', 'justified', 'belief', 'beliefs', 'truth', 'skepticism', 'skeptic', 'skeptics', 'certainty', 'evidence', 'rationalism', 'empiricism', 'a priori', 'gettier', 'theory of knowledge', 'justified true belief'],
+  'Ethics/Moral Philosophy': ['ethics', 'ethical', 'moral', 'morals', 'morality', 'virtue', 'virtues', 'duty', 'duties', 'consequentialism', 'utilitarian', 'utilitarianism', 'deontology', 'deontological', 'kantian', 'categorical imperative', 'trolley problem', 'altruism', 'egoism', 'right and wrong', 'good and evil', 'virtue ethics', 'moral theory'],
+  'Applied Ethics': ['bioethics', 'abortion', 'euthanasia', 'animal rights', 'business ethics', 'medical ethics', 'environmental ethics', 'capital punishment', 'death penalty'],
+  'Aesthetics': ['beauty', 'beautiful', 'taste', 'sublime', 'aesthetic', 'philosophy of art', 'aesthetic experience', 'artistic value'],
+  'Philosophy of Language': ['semantics', 'pragmatics', 'speech acts', 'frege', 'chomsky', 'language games'],
+  'Philosophy of Religion': ['existence of god', 'problem of evil', 'theism', 'atheism', 'atheist', 'agnostic', 'agnosticism', 'deism', 'pantheism', 'theodicy', 'miracles', 'afterlife'],
+  'Philosophy of Science': ['scientific method', 'falsifiability', 'falsification', 'popper', 'kuhn', 'paradigm shift', 'induction', 'empiricism', 'hypothesis', 'pseudoscience'],
+  'Paradoxes': ['paradox', 'zeno', 'liar paradox', 'sorites', 'ship of theseus', 'grandfather paradox'],
+  'Political Philosophy': ['government', 'governments', 'rights', 'freedom', 'liberty', 'justice', 'politics', 'political', 'authority', 'social contract', 'sovereignty', 'constitution', 'liberalism', 'conservatism', 'socialism', 'communism', 'marxism', 'marx', 'capitalism', 'fascism', 'totalitarianism', 'utopia', 'hobbes', 'rousseau', 'machiavelli', 'rawls', 'political theory', 'civil rights', 'human rights'],
+
+  'History': ['historical', 'historian', 'historians', 'era', 'eras', 'century', 'centuries', 'war', 'wars', 'battle', 'battles', 'civilization', 'civilizations', 'revolution', 'empire', 'empires', 'dynasty', 'dynasties', 'kingdom', 'monarchy', 'king', 'kings', 'queen', 'emperor', 'archaeology', 'chronology', 'timeline', 'world war', 'civil war', 'world history', 'european history', 'american history'],
+  'Prehistory (3.3 million years ago - 3,200 BC)': ['prehistoric', 'caveman', 'cavemen', 'hunter gatherer', 'neanderthal', 'neanderthals', 'paleolithic', 'neolithic', 'mesolithic', 'stone tools', 'cave paintings', 'early humans'],
+  'Ancient History (3,200 BC - 476 AD)': ['ancient', 'antiquity', 'pharaoh', 'pyramids', 'sumer', 'babylon', 'assyria', 'persia', 'persian empire', 'hellenistic', 'alexander the great', 'ancient world'],
+  'Ancient Egypt (3,100 BC - 30 BC)': ['egypt', 'egyptian', 'egyptians', 'pharaoh', 'pharaohs', 'pyramid', 'pyramids', 'mummy', 'mummies', 'hieroglyphs', 'hieroglyphics', 'cleopatra', 'tutankhamun', 'nile', 'sphinx'],
+  'Ancient Greece (800 BC - 146 BC)': ['greece', 'greek', 'greeks', 'athens', 'sparta', 'spartan', 'olympics', 'pericles', 'acropolis', 'parthenon', 'peloponnesian', 'city state'],
+  'Ancient Rome (753 BC - 476 AD)': ['rome', 'roman', 'romans', 'caesar', 'julius caesar', 'augustus', 'senate', 'gladiator', 'gladiators', 'colosseum', 'roman republic', 'roman empire', 'fall of rome'],
+  'Ancient China (2,070 BC - 220 AD)': ['china', 'chinese', 'qin', 'han dynasty', 'great wall', 'terracotta', 'warring states', 'zhou'],
+  'Ancient Mesopotamia (3,500 BC - 539 BC)': ['mesopotamia', 'sumer', 'sumerian', 'sumerians', 'babylon', 'babylonian', 'assyria', 'assyrian', 'akkad', 'cuneiform', 'hammurabi', 'gilgamesh', 'ziggurat'],
+  'Medieval Period (476 - 1453)': ['medieval', 'middle ages', 'dark ages', 'feudal', 'feudalism', 'knight', 'knights', 'castle', 'castles', 'crusade', 'crusades', 'vikings', 'viking', 'black death', 'plague', 'serf', 'serfs', 'chivalry', 'magna carta', 'charlemagne'],
+  'Byzantine Empire (330 - 1453)': ['byzantium', 'byzantine', 'constantinople', 'justinian', 'eastern roman empire'],
+  'Islamic Golden Age (750 - 1258)': ['abbasid', 'caliphate', 'baghdad', 'house of wisdom', 'golden age'],
+  'Modern Era (1453 - present)': ['modern', 'modernity', 'enlightenment', 'colonialism', 'colonization', 'imperialism', 'industrialization', 'nationalism', 'modern history'],
+  'Early Modern Period (1453 - 1789)': ['renaissance', 'reformation', 'protestant reformation', 'age of exploration', 'columbus', 'conquistadors', 'colonial', 'scientific revolution', 'enlightenment', 'absolutism', 'tudor', 'ottoman'],
+  'Late Modern Period (1789 - 1945)': ['french revolution', 'napoleon', 'industrial revolution', 'victorian', 'world war i', 'world war ii', 'wwi', 'wwii', 'great depression', 'nazi', 'nazis', 'hitler', 'holocaust', 'american civil war', 'slavery', 'abolition'],
+  'Contemporary Period (1945 - present)': ['contemporary', 'cold war', 'soviet', 'ussr', 'vietnam war', 'civil rights movement', 'space race', 'globalization', 'internet age', 'post war', 'decolonization', 'september 11'],
+
+  'Religious Studies': ['religion', 'religions', 'religious', 'theology', 'faith', 'spiritual', 'spirituality', 'prayer', 'scripture', 'god', 'gods', 'deity', 'deities', 'divine', 'sacred', 'holy', 'ritual', 'rituals', 'worship', 'doctrine', 'belief system', 'world religion'],
+  'Western Religions': ['abrahamic', 'monotheism', 'monotheistic', 'abrahamic religions', 'western religion'],
+  'Christianity': ['christian', 'christians', 'jesus', 'christ', 'gospel', 'gospels', 'church', 'churches', 'trinity', 'salvation', 'crucifixion', 'resurrection', 'sacrament', 'catholic', 'catholicism', 'protestant', 'orthodox', 'pope', 'vatican', 'baptism', 'easter', 'christmas', 'christian theology'],
+  'Judaism': ['jewish', 'jews', 'torah', 'talmud', 'rabbi', 'synagogue', 'kosher', 'passover', 'moses', 'hebrew', 'zionism', 'hanukkah', 'sabbath'],
+  'Islam': ['muslim', 'muslims', 'islamic', 'allah', 'muhammad', 'prophet muhammad', 'quran', 'koran', 'mosque', 'shariah', 'sharia', 'sunni', 'shia', 'ramadan', 'hajj', 'mecca', 'imam', 'sufism', 'sufi', 'five pillars', 'islamic law'],
+  'Eastern Religions': ['eastern religion', 'eastern philosophy', 'karma', 'dharma', 'reincarnation', 'samsara'],
+  'Dharmic/Indic Religions': ['hinduism', 'hindu', 'hindus', 'buddhism', 'buddhist', 'buddha', 'jainism', 'jain', 'sikhism', 'sikh', 'karma', 'dharma', 'moksha', 'nirvana', 'yoga', 'vedas', 'upanishads', 'bhagavad gita', 'brahman', 'reincarnation', 'meditation'],
+  'East Asian Religions': ['taoism', 'daoism', 'tao', 'dao', 'confucianism', 'confucian', 'confucius', 'shinto', 'zen', 'zen buddhism', 'laozi', 'lao tzu', 'ancestor worship', 'yin yang'],
+  'Biblical Studies': ['bible', 'biblical', 'scripture', 'scriptures', 'genesis', 'exodus', 'psalms', 'apostles', 'old testament', 'new testament', 'dead sea scrolls'],
+  'Mythology': ['myth', 'myths', 'mythical', 'mythological', 'legend', 'legends', 'folklore', 'gods', 'goddess', 'goddesses', 'deity', 'creation myth'],
+  'Greek Mythology': ['zeus', 'hera', 'athena', 'apollo', 'poseidon', 'hades', 'olympus', 'olympians', 'titans', 'hercules', 'heracles', 'achilles', 'odysseus', 'medusa', 'prometheus', 'greek gods'],
+  'Norse Mythology': ['odin', 'thor', 'loki', 'freya', 'valhalla', 'asgard', 'ragnarok', 'yggdrasil', 'valkyrie', 'valkyries', 'norse gods'],
+  'Egyptian Mythology': ['osiris', 'isis', 'horus', 'anubis', 'egyptian gods', 'book of the dead'],
+  'Hindu Mythology': ['vishnu', 'shiva', 'brahma', 'krishna', 'rama', 'ganesh', 'ganesha', 'lakshmi', 'kali', 'ramayana', 'mahabharata', 'hindu gods'],
+  'Roman Mythology': ['jupiter', 'juno', 'mars', 'venus', 'neptune', 'minerva', 'romulus', 'remus', 'roman gods'],
+
+  'Arts': ['art', 'arts', 'artist', 'artists', 'artistic', 'artwork', 'creative', 'creativity', 'gallery', 'museum', 'masterpiece', 'fine arts', 'modern art', 'contemporary art', 'art history'],
+  'Literature': ['literary', 'novel', 'novels', 'novelist', 'writer', 'writers', 'writing', 'author', 'authors', 'story', 'stories', 'storytelling', 'narrative', 'character', 'plot', 'prose', 'shakespeare', 'dickens', 'tolstoy', 'dostoevsky', 'austen', 'homer', 'dante', 'english literature', 'american literature', 'creative writing'],
+  'Fiction': ['novel', 'novels', 'fantasy', 'science fiction', 'sci fi', 'mystery', 'thriller', 'romance', 'short story', 'short stories', 'fairy tale', 'fairy tales', 'genre fiction'],
+  'Poetry': ['poem', 'poems', 'poet', 'poets', 'poetic', 'verse', 'rhyme', 'sonnet', 'sonnets', 'haiku', 'stanza', 'meter', 'ode', 'epic poem', 'free verse'],
+  'Drama': ['playwright', 'tragedy', 'comedy', 'shakespeare'],
+  'Books': ['book', 'novel', 'reading', 'reader', 'bestseller', 'library', 'publishing', 'reading list'],
+  'Visual Arts': ['drawing', 'drawings', 'illustration', 'sketch', 'sketching', 'artwork', 'visual art'],
+  'Painting': ['paint', 'paints', 'painter', 'painters', 'canvas', 'oil painting', 'watercolor', 'fresco', 'portrait', 'portraits', 'landscape painting', 'impressionism', 'impressionist', 'cubism', 'surrealism', 'expressionism', 'baroque', 'da vinci', 'leonardo', 'michelangelo', 'rembrandt', 'van gogh', 'picasso', 'monet', 'mona lisa'],
+  'Sculpture': ['sculptor', 'sculptors', 'statue', 'statues', 'carving', 'marble', 'bronze statue', 'rodin'],
+  'Photography': ['photo', 'photos', 'photograph', 'photographs', 'photographer', 'camera', 'cameras', 'lens', 'exposure', 'aperture'],
+  'Architecture': ['architect', 'architects', 'architectural', 'building', 'buildings', 'cathedral', 'skyscraper', 'skyscrapers', 'gothic', 'bauhaus', 'frank lloyd wright'],
+  'Graphic Design': ['logo', 'logos', 'typography', 'font', 'fonts', 'typeface', 'poster', 'posters', 'branding'],
+  'Digital Art': ['digital painting', 'pixel art', 'animation', 'generative art', 'computer graphics'],
+  'Performing Arts': ['performance', 'performer', 'performers', 'stage', 'acting', 'actor', 'actors', 'actress', 'performing art'],
+  'Theatre': ['theater', 'theatre', 'playhouse', 'broadway', 'stage play', 'actor', 'actors', 'drama', 'shakespeare', 'improv'],
+  'Dance': ['dancing', 'dancer', 'dancers', 'ballet', 'ballerina', 'choreography', 'choreographer', 'tango', 'salsa', 'waltz', 'hip hop dance'],
+  'Media Arts': ['multimedia', 'new media'],
+  'Film': ['movie', 'movies', 'cinema', 'films', 'filmmaking', 'filmmaker', 'director', 'directors', 'hollywood', 'screenplay', 'cinematography', 'documentary', 'documentaries'],
+  'Video Games': ['gaming', 'gamer', 'gamers', 'videogame', 'videogames', 'nintendo', 'playstation', 'xbox', 'esports', 'rpg', 'arcade'],
+  'Music': ['musical', 'musician', 'musicians', 'song', 'songs', 'songwriting', 'singer', 'singing', 'melody', 'harmony', 'instrument', 'instruments', 'rhythm', 'tempo', 'band', 'bands', 'album', 'albums', 'concert', 'concerts', 'orchestra', 'guitar', 'piano', 'drums', 'violin', 'lyrics'],
+  'Classical Music': ['symphony', 'symphonies', 'orchestra', 'orchestral', 'opera', 'concerto', 'sonata', 'baroque music', 'mozart', 'beethoven', 'bach', 'chopin', 'vivaldi', 'tchaikovsky', 'brahms', 'handel', 'haydn', 'composer', 'composers'],
+  'Jazz': ['swing', 'bebop', 'blues', 'improvisation', 'saxophone', 'miles davis', 'louis armstrong', 'duke ellington', 'coltrane', 'charlie parker'],
+  'Rock': ['rock and roll', 'rock music', 'punk', 'metal', 'heavy metal', 'grunge', 'electric guitar', 'beatles', 'rolling stones', 'led zeppelin', 'elvis'],
+  'Pop': ['pop music', 'pop songs', 'pop star', 'boy band', 'kpop', 'michael jackson', 'madonna', 'taylor swift'],
+  'Electronic Music': ['edm', 'techno', 'house music', 'synthesizer', 'synth', 'dubstep', 'dj', 'trance', 'drum and bass'],
+  'World Music': ['folk music', 'traditional music', 'reggae', 'afrobeat', 'flamenco', 'bossa nova'],
+  'Music Theory': ['notes', 'scales', 'chord', 'chords', 'key signature', 'time signature', 'counterpoint', 'sheet music', 'notation', 'major scale', 'minor scale'],
+  'Design': ['designer', 'designers', 'designing'],
+  'Fashion Design': ['fashion', 'clothing', 'clothes', 'apparel', 'couture', 'runway', 'textiles', 'garment'],
+  'Game Design': ['game mechanics', 'level design', 'board game', 'board games', 'tabletop'],
+  'Languages': ['language', 'linguistic', 'dialect', 'dialects', 'vocabulary', 'words', 'english', 'spanish', 'french', 'german', 'mandarin', 'arabic', 'latin', 'bilingual', 'multilingual', 'second language', 'foreign language', 'language learning'],
+  'Linguistics': ['linguistic', 'linguist', 'linguists', 'syntax', 'morphology', 'phonology', 'pragmatics', 'sociolinguistics', 'etymology', 'chomsky', 'language acquisition'],
+  'Grammar': ['grammatical', 'syntax', 'noun', 'nouns', 'verb', 'verbs', 'adjective', 'adjectives', 'tense', 'punctuation', 'sentence structure', 'parts of speech'],
+  'Phonetics': ['pronunciation', 'accent', 'accents', 'vowel', 'vowels', 'consonant', 'consonants', 'phoneme', 'phonemes', 'ipa'],
+  'Translation': ['translate', 'translator', 'translators', 'interpreter', 'interpreting', 'localization'],
+  'Language Families': ['proto indo european', 'language tree', 'language origins', 'romance languages', 'germanic languages', 'slavic languages'],
+
+  // Sciences
+  'Sciences': ['science', 'scientific', 'scientist', 'scientists', 'research', 'experiment', 'experiments', 'stem', 'scientific method'],
+  'Applied Sciences': ['technology', 'technologies', 'invention', 'inventions', 'innovation'],
+  'Agriculture': ['farming', 'farm', 'farms', 'farmer', 'farmers', 'crops', 'harvest', 'livestock', 'irrigation', 'agronomy', 'gardening', 'organic farming', 'cattle'],
+  'Engineering': ['engineer', 'engineers', 'machines', 'construction', 'infrastructure', 'robotics', 'robot', 'robots', 'aerospace'],
+  'Civil Engineering': ['bridge', 'bridges', 'roads', 'dams', 'tunnels', 'structural engineering'],
+  'Electrical Engineering': ['electricity', 'circuit', 'circuits', 'electronics', 'voltage', 'transistor', 'power grid'],
+  'Mechanical Engineering': ['engine', 'engines', 'gears', 'machinery', 'turbine', 'cars', 'automotive'],
+  'Software Engineering': ['programming', 'programmer', 'programmers', 'coding', 'developer', 'developers', 'software', 'javascript', 'python', 'debugging', 'app development', 'web development'],
+  'Environmental Science': ['environment', 'environmental', 'pollution', 'conservation', 'sustainability', 'sustainable', 'recycling', 'deforestation', 'ecosystem', 'ecosystems', 'ecology', 'renewable energy', 'climate change', 'global warming', 'biodiversity'],
+  'Food Science': ['food', 'foods', 'cooking', 'cuisine', 'nutrition', 'flavor', 'flavour', 'recipe', 'recipes', 'baking', 'fermentation', 'culinary', 'chef'],
+  'Health Sciences': ['health', 'healthcare', 'wellness', 'fitness', 'exercise', 'diet', 'nutrition'],
+  'Medicine': ['medical', 'doctor', 'doctors', 'physician', 'disease', 'diseases', 'illness', 'surgery', 'surgeon', 'diagnosis', 'treatment', 'cancer', 'diabetes', 'vaccine', 'vaccines', 'virus', 'infection', 'hospital', 'patient', 'symptoms'],
+  'Nursing': ['nurse', 'nurses', 'patient care', 'caregiver'],
+  'Public Health': ['epidemic', 'epidemics', 'pandemic', 'pandemics', 'epidemiology', 'vaccination', 'sanitation', 'covid', 'outbreak', 'quarantine'],
+  'Urban Planning': ['city', 'cities', 'urban', 'zoning', 'suburbs', 'suburban', 'transit', 'housing', 'city planning'],
+  'Product Design': ['prototype', 'prototyping', 'usability', 'user research', 'product development'],
+  'UX (User Experience) Design': ['ux', 'ui', 'user interface', 'user experience', 'wireframe', 'wireframes', 'usability'],
+
+  'Formal Sciences': ['abstract reasoning'],
+  'Logic': ['argument', 'arguments', 'premise', 'premises', 'conclusion', 'valid', 'validity', 'fallacy', 'fallacies', 'syllogism', 'syllogisms', 'deduction', 'deductive', 'inference', 'propositional', 'predicate', 'boolean', 'tautology', 'contradiction', 'logical reasoning', 'critical thinking'],
+  'Logical Flaws/Errors in Reasoning': ['fallacy', 'fallacies', 'ad hominem', 'straw man', 'strawman', 'slippery slope', 'circular reasoning', 'begging the question', 'red herring', 'cognitive bias', 'non sequitur'],
+  'Mathematics': ['math', 'maths', 'mathematical', 'mathematician', 'mathematicians', 'number', 'numbers', 'arithmetic', 'equation', 'equations', 'theorem', 'theorems', 'proof', 'proofs', 'trigonometry', 'topology', 'matrix', 'matrices', 'vector', 'vectors', 'euclid', 'pythagoras', 'euler', 'gauss', 'fractal', 'fractals', 'infinity', 'linear algebra', 'differential equations'],
+  'Algebra': ['algebraic', 'variable', 'variables', 'polynomial', 'polynomials', 'quadratic', 'linear equations', 'abstract algebra', 'group theory'],
+  'Geometry': ['geometric', 'shape', 'shapes', 'triangle', 'triangles', 'circle', 'circles', 'angle', 'angles', 'polygon', 'pythagorean', 'euclidean'],
+  'Calculus': ['derivative', 'derivatives', 'integral', 'integrals', 'integration', 'differentiation', 'newton', 'leibniz'],
+  'Number Theory': ['prime', 'primes', 'prime numbers', 'integers', 'divisibility', 'fermat', 'riemann'],
+  'Game Theory': ['prisoners dilemma', 'dilemma', 'nash equilibrium', 'zero sum'],
+  'Statistics': ['statistical', 'data', 'dataset', 'variance', 'average', 'median', 'standard deviation', 'correlation', 'sampling', 'survey', 'polls', 'hypothesis testing', 'data analysis'],
+  'Probability': ['chance', 'odds', 'random', 'randomness', 'likelihood', 'dice', 'gambling', 'expected value'],
+  'Computer Science': ['computer', 'computers', 'computing', 'programming', 'coding', 'algorithm', 'algorithms', 'software', 'hardware', 'data structures', 'turing', 'cryptography', 'internet', 'database', 'databases', 'networking', 'cybersecurity'],
+  'Artificial Intelligence (AI)': ['ai', 'machine learning', 'deep learning', 'neural network', 'neural networks', 'chatbot', 'chatbots', 'chatgpt', 'llm', 'llms', 'robots', 'automation', 'agi'],
+  'Data Science': ['data', 'big data', 'analytics', 'data analysis', 'visualization', 'data mining'],
+
+  'Natural Sciences': ['natural world'],
+  'Physics': ['physicist', 'physicists', 'motion', 'energy', 'force', 'forces', 'quantum', 'relativity', 'gravity', 'gravitation', 'wave', 'waves', 'particle', 'particles', 'atom', 'atoms', 'electricity', 'magnetism', 'einstein', 'newton', 'acceleration', 'velocity', 'momentum', 'thermodynamics', 'electromagnetism', 'entropy', 'entanglement', 'string theory', 'higgs', 'quantum mechanics', 'theory of relativity', 'particle physics', 'nuclear physics'],
+  'Classical Physics': ['newtonian', 'newton', 'mechanics', 'classical mechanics', 'optics', 'thermodynamics', 'electromagnetism', 'laws of motion'],
+  'Modern Physics': ['quantum', 'relativity', 'quantum mechanics', 'quantum physics', 'general relativity', 'special relativity', 'einstein', 'nuclear', 'subatomic'],
+  'Astronomy': ['space', 'star', 'stars', 'planet', 'planets', 'galaxy', 'galaxies', 'cosmos', 'cosmic', 'universe', 'asteroid', 'asteroids', 'comet', 'comets', 'nebula', 'constellation', 'constellations', 'telescope', 'orbit', 'mars', 'jupiter', 'saturn', 'supernova', 'astronaut', 'astronauts', 'nasa', 'solar system', 'milky way', 'outer space'],
+  'Black Holes': ['event horizon', 'singularity', 'hawking', 'wormhole', 'wormholes'],
+  'The Big Bang': ['origin of the universe', 'cosmology', 'cosmic microwave background', 'expansion of the universe', 'inflation'],
+  'Biology': ['biological', 'biologist', 'dinosaur', 'dinosaurs', 'paleontology', 'extinction', 'living things', 'organism', 'organisms', 'genetics', 'genetic', 'gene', 'genes', 'genome', 'dna', 'rna', 'evolution', 'darwin', 'species', 'anatomy', 'physiology', 'protein', 'proteins', 'enzyme', 'enzymes', 'metabolism', 'photosynthesis', 'bacteria', 'microbiology', 'zoology', 'botany', 'plants', 'animals', 'mutation', 'heredity', 'natural selection', 'human body', 'marine biology'],
+  'Cell Biology': ['cell', 'cells', 'cellular', 'mitosis', 'meiosis', 'mitochondria', 'nucleus', 'membrane', 'organelle', 'organelles', 'stem cells'],
+  'Neuroscience': ['brain', 'brains', 'neural', 'neuron', 'neurons', 'synapse', 'synapses', 'neurotransmitter', 'neurotransmitters', 'dopamine', 'serotonin', 'cortex', 'nervous system', 'neuroplasticity'],
+  'Pharmacology': ['drug', 'drugs', 'medication', 'medications', 'pharmaceutical', 'pharmaceuticals', 'pharmacy', 'dosage', 'antibiotics', 'side effects'],
+  'Chemistry': ['chemical', 'chemicals', 'chemist', 'molecule', 'molecules', 'element', 'elements', 'compound', 'compounds', 'reaction', 'reactions', 'atom', 'atoms', 'acid', 'acids', 'bonds', 'oxidation', 'ionic', 'valence', 'catalyst', 'organic chemistry', 'periodic table', 'chemical reaction'],
+  'Earth Sciences': ['earth', 'planet earth', 'oceanography', 'ocean', 'oceans', 'atmosphere', 'natural disaster', 'natural disasters'],
+  'Geology': ['geologist', 'dinosaur', 'dinosaurs', 'paleontology', 'jurassic', 'rock', 'rocks', 'mineral', 'minerals', 'fossil', 'fossils', 'volcano', 'volcanoes', 'earthquake', 'earthquakes', 'plate tectonics', 'tectonic', 'erosion', 'sediment', 'crystals', 'mountains', 'soil'],
+  'Meteorology': ['weather', 'climate', 'storm', 'storms', 'hurricane', 'hurricanes', 'tornado', 'tornadoes', 'rain', 'clouds', 'forecast', 'temperature', 'humidity', 'climate change'],
+  'Materials Science': ['materials', 'metals', 'metallurgy', 'alloy', 'alloys', 'polymer', 'polymers', 'plastic', 'plastics', 'ceramics', 'semiconductor', 'semiconductors', 'composites'],
+
+  'Social Sciences': ['social science', 'society', 'human behavior'],
+  'Anthropology': ['anthropologist', 'culture', 'cultures', 'cultural', 'kinship', 'ethnography', 'tribe', 'tribes', 'indigenous', 'customs', 'human evolution', 'cultural anthropology'],
+  'Psychology': ['psychologist', 'psychological', 'mind', 'behavior', 'behaviour', 'conscious', 'unconscious', 'mental', 'cognitive', 'cognition', 'emotion', 'emotions', 'feelings', 'therapy', 'therapist', 'psychiatry', 'freud', 'jung', 'conditioning', 'perception', 'memory', 'personality', 'motivation', 'anxiety', 'depression', 'trauma', 'stress', 'addiction', 'habits', 'self esteem', 'mental health', 'mental illness', 'social psychology', 'child development'],
+  'Animal Behavior': ['animals', 'animal', 'ethology', 'instinct', 'migration', 'mating', 'pets', 'dogs', 'cats', 'wildlife'],
+  'Business': ['company', 'companies', 'corporation', 'startup', 'startups', 'entrepreneur', 'entrepreneurship', 'management', 'marketing', 'sales', 'finance', 'accounting', 'leadership', 'industry', 'industries', 'profit', 'small business'],
+  'Communication Studies': ['communication', 'communicating', 'public speaking', 'persuasion', 'rhetoric', 'journalism', 'mass media', 'media studies', 'interpersonal'],
+  'Conversations': ['conversation', 'talking', 'small talk', 'dialogue', 'negotiation'],
+  'Economics': ['economy', 'economic', 'economist', 'economists', 'market', 'markets', 'trade', 'money', 'price', 'prices', 'supply', 'demand', 'investment', 'investing', 'stocks', 'stock market', 'capital', 'capitalism', 'labor', 'inflation', 'recession', 'gdp', 'taxes', 'tax', 'interest rates', 'banking', 'adam smith', 'keynes', 'supply and demand', 'free market', 'macroeconomics', 'microeconomics'],
+  'Education': ['school', 'schools', 'teaching', 'teacher', 'teachers', 'learning', 'student', 'students', 'pedagogy', 'curriculum', 'university', 'college', 'classroom', 'homework', 'literacy'],
+  'Law Enforcement': ['police', 'policing', 'crime', 'crimes', 'criminal', 'criminals', 'detective', 'detectives', 'fbi', 'investigation', 'forensics', 'forensic', 'cop', 'cops', 'criminology'],
+  'Political Science': ['politics', 'political', 'government', 'elections', 'election', 'voting', 'vote', 'democracy', 'congress', 'parliament', 'president', 'policy', 'public policy', 'diplomacy', 'geopolitics', 'international relations', 'political parties'],
+  'Sociology': ['society', 'societies', 'social', 'sociologist', 'community', 'communities', 'institution', 'institutions', 'social class', 'inequality', 'poverty', 'gender', 'social norms', 'social structure', 'social theory', 'durkheim', 'weber'],
+  'National Crime Syndicate/Mob': ['mafia', 'mob', 'mobster', 'mobsters', 'gangster', 'gangsters', 'organized crime', 'al capone', 'cosa nostra', 'racketeering'],
 }
 
 const getDisplayLabelRaw = (label) => {
@@ -25628,37 +25750,58 @@ function App() {
 
     // Final fallback: if still empty, use semantic keyword matching
     if (related.length === 0) {
-      // Check TOPIC_KEYWORDS for semantic matches using word boundaries
-      for (const [topic, keywords] of Object.entries(TOPIC_KEYWORDS)) {
-        const hasMatch = keywords.some((keyword) => {
-          // For multi-word queries, require all words to prevent partial-query matches.
-          if (queryWords.length > 1) {
-            return queryWords.every(qWord => {
-              if (qWord.length <= 5) return keyword === qWord
-              if (qWord.length <= 8) return keyword.startsWith(qWord)
-              // Use word boundary for longer queries
-              const regex = new RegExp(`\\b${qWord}`, 'i')
-              return regex.test(keyword) || keyword.startsWith(qWord)
-            })
-          }
-          
-          // Single-word query logic
-          if (lowerQuery.length <= 5) {
-            return keyword === lowerQuery
-          }
-          if (lowerQuery.length <= 8) {
-            return keyword.startsWith(lowerQuery)
-          }
-          // Use word boundary for longer queries
-          const regex = new RegExp(`\\b${lowerQuery}`, 'i')
-          return regex.test(keyword) || keyword.startsWith(lowerQuery)
-        })
-        
-        if (hasMatch) {
-          related.push(topic)
-          if (related.length >= 3) break
-        }
+      // Rank TOPIC_KEYWORDS topics by how many query words their keywords cover.
+      const contentWords = queryWords.filter((word) => word.length > 1 && !KEYWORD_STOP_WORDS.has(word))
+      const paddedQuery = ` ${contentWords.join(' ')} `
+      // Short words must match a keyword exactly; longer words may be a prefix of it,
+      // and keyword stems of 6+ letters (e.g. 'epistem') match longer query words.
+      const wordMatchesKeyword = (word, keyword) => {
+        if (word === keyword) return 2
+        if (word.length <= 5) return 0
+        if (keyword.startsWith(word)) return 1
+        if (keyword.length >= 6 && word.startsWith(keyword)) return 1
+        return 0
       }
+      const scored = []
+      Object.entries(TOPIC_KEYWORDS).forEach(([topic, keywords], order) => {
+        const covered = new Set()
+        let exactness = 0
+        // The topic's own name words count as keywords too (e.g. 'jazz' for Jazz).
+        const nameWords = (topic.toLowerCase().match(/[a-z]+/g) || [])
+          .filter((word) => word.length > 2 && !KEYWORD_STOP_WORDS.has(word))
+        ;[...keywords, ...nameWords].forEach((rawKeyword) => {
+          const keyword = rawKeyword.split(' ').filter((word) => !KEYWORD_STOP_WORDS.has(word)).join(' ')
+          if (keyword.includes(' ')) {
+            // Phrase keywords match when the whole phrase appears in the query,
+            // or when a long single-word query starts one of the phrase's words.
+            if (paddedQuery.includes(` ${keyword} `)) {
+              keyword.split(' ').forEach((word) => covered.add(word))
+              exactness += 2
+            } else if (contentWords.length === 1 && contentWords[0].length >= 9 &&
+              keyword.split(' ').some((word) => word.startsWith(contentWords[0]))) {
+              covered.add(contentWords[0])
+              exactness += 1
+            }
+            return
+          }
+          contentWords.forEach((word) => {
+            const strength = wordMatchesKeyword(word, keyword)
+            if (strength > 0) {
+              covered.add(word)
+              exactness += strength
+            }
+          })
+        })
+        const coveredCount = contentWords.filter((word) => covered.has(word)).length
+        if (coveredCount > 0) scored.push({ topic, coveredCount, exactness, order })
+      })
+      // Prefer topics that cover the most query words, then the closest keyword matches.
+      const bestCoverage = Math.max(0, ...scored.map((entry) => entry.coveredCount))
+      related = scored
+        .filter((entry) => entry.coveredCount === bestCoverage)
+        .sort((a, b) => b.exactness - a.exactness || a.order - b.order)
+        .slice(0, 4)
+        .map((entry) => entry.topic)
     }
 
     // Filter out topics already in search suggestions
