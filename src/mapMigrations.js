@@ -52,6 +52,7 @@ const PERSONALITY_ARCHETYPES = ['Personality Psychology', 'Archetypes']
 const MARK_PEARSON = [...PERSONALITY_ARCHETYPES, 'Mark & Pearson\'s 12 Archetypes']
 const MARK_PEARSON_FIGURES = [...MARK_PEARSON, 'Universal Archetypal Figures/Patterns']
 const ARCHETYPE_COMBINATIONS = [...PERSONALITY_ARCHETYPES, 'My Archetype Combinations']
+const JUNG_ANALYTICAL_PSYCHOLOGY = ['Depth Psychology', 'Jung\'s Analytical Psychology']
 const JUNG_ARCHETYPAL_FIGURES = ['Collective Unconscious', 'Jungian Archetypes', 'Situational Archetypes/Motifs', 'Archetypal Figures']
 const UNIVERSAL_FIGURES_SUMMARY = 'The recurring character types and narrative patterns that appear universally across myth, religion, and storytelling as expressions of the collective unconscious.'
 const WISE_OLD_MAN_SUMMARY = 'An archetype representing wisdom, guidance, and spiritual insight, often appearing as a mentor or advisor figure.'
@@ -1307,6 +1308,14 @@ export const STRUCTURAL_MIGRATIONS_BY_VERSION = {
     // Modern Period; its subtree and the new child of the Algerian War of
     // Independence appear when those nodes are expanded.
     ...addEach(['Late Modern Period (1789 - 1945)'], ['America (1789 - 1945)']),
+  ],
+  41: [
+    // Jung's archetypes get their own branch under Jung's Analytical
+    // Psychology: the Archetypes of Orientation (the Self, Persona, Shadow,
+    // Anima/Animus) and his archetypal figures. A stored Shadow Aspect moves
+    // into the Archetypes of Orientation with its id, notes and children, and
+    // the levels above it and its new siblings are stored as expanding would.
+    refileEach(JUNG_ANALYTICAL_PSYCHOLOGY, ['Shadow Aspect'], [...JUNG_ANALYTICAL_PSYCHOLOGY, 'Jungian Archetypes|Analytical Psychology', 'The Archetypes of Orientation']),
   ],
 }
 

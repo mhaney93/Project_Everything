@@ -1011,6 +1011,63 @@ test('archetype migration leaves Personal and custom copies alone', () => {
   assert.deepEqual(nodes, before)
 })
 
+const JUNGIAN_ARCHETYPES = 'Jungian Archetypes|Analytical Psychology'
+const JUNG_FIGURES = ['The Great Mother', 'The Wise Old Man', 'The Child', 'The Trickster', 'The Hero|Jungian']
+
+test('the taxonomy gives Jung\'s Analytical Psychology its own archetypes branch', () => {
+  assert.deepEqual([...TOPIC_SUBDIVISIONS['Jung\'s Analytical Psychology']], [JUNGIAN_ARCHETYPES])
+  assert.deepEqual([...TOPIC_SUBDIVISIONS[JUNGIAN_ARCHETYPES]], ['The Archetypes of Orientation', 'Archetypal Figures|Jungian'])
+  assert.deepEqual([...TOPIC_SUBDIVISIONS['The Archetypes of Orientation']], ['The Self', 'The Persona', 'Shadow Aspect', 'The Anima/Animus'])
+  assert.deepEqual([...TOPIC_SUBDIVISIONS['Archetypal Figures|Jungian']], JUNG_FIGURES)
+  for (const label of [JUNGIAN_ARCHETYPES, 'The Archetypes of Orientation', 'Archetypal Figures|Jungian', ...TOPIC_SUBDIVISIONS['The Archetypes of Orientation'], ...JUNG_FIGURES]) {
+    assert.ok(BUILT_IN_SUMMARIES[label], label)
+  }
+  assert.equal(BUILT_IN_SUMMARIES['The Hero|Jungian'], BUILT_IN_SUMMARIES['The Hero'])
+})
+
+test('migration 41 moves a stored Shadow Aspect into the Jungian archetypes branch', () => {
+  const before = buildMap(['Root', [['Depth Psychology', [
+    ['Jung\'s Analytical Psychology', [
+      ['Shadow Aspect', [['My Shadow Work', [], { isCustom: true }]], { notes: [{ id: 'note-shadow', text: 'mine', level: 0 }] }],
+      ['My Jung Notes', [], { isCustom: true }],
+    ]],
+    ['Freud\'s Psychoanalysis'],
+    ['Adler\'s Individual Psychology'],
+  ]]]])
+  const shadow = before.find((n) => n.label === 'Shadow Aspect')
+  const { nodes, changed } = normalize(before, appSummary)
+  assert.equal(changed, true)
+  assert.deepEqual(orphansOf(nodes), [])
+
+  const jung = nodes.find((n) => n.label === 'Jung\'s Analytical Psychology')
+  assert.deepEqual(childLabelsOf(nodes, jung), [JUNGIAN_ARCHETYPES, 'My Jung Notes'])
+  const archetypes = nodes.find((n) => n.label === JUNGIAN_ARCHETYPES)
+  assert.deepEqual(childLabelsOf(nodes, archetypes), ['Archetypal Figures|Jungian', 'The Archetypes of Orientation'])
+  const orientation = nodes.find((n) => n.label === 'The Archetypes of Orientation')
+  assert.deepEqual(childLabelsOf(nodes, orientation), [...TOPIC_SUBDIVISIONS['The Archetypes of Orientation']].sort())
+
+  const moved = nodes.filter((n) => n.label === 'Shadow Aspect')
+  assert.equal(moved.length, 1)
+  assert.equal(moved[0].id, shadow.id)
+  assert.equal(moved[0].parentId, orientation.id)
+  assert.deepEqual(moved[0].notes, shadow.notes)
+  assert.deepEqual(childLabelsOf(nodes, moved[0]), ['My Shadow Work'])
+
+  const again = normalize(nodes, appSummary)
+  assert.equal(again.changed, false)
+  assert.deepEqual(again.nodes, nodes)
+})
+
+test('migration 41 leaves an unexpanded Jung\'s Analytical Psychology and the Mark & Pearson branch alone', () => {
+  const before = buildMap(['Root', [
+    ['Depth Psychology', [['Jung\'s Analytical Psychology'], ['Freud\'s Psychoanalysis'], ['Adler\'s Individual Psychology']]],
+    ['Personality Psychology', [builtIn('Archetypes')]],
+  ]])
+  const { nodes, changed } = normalize(before, appSummary)
+  assert.equal(changed, false)
+  assert.deepEqual(nodes, before)
+})
+
 const panasMap = () => buildMap(['Root', [['Positive And Negative Affect Schedule (PANAS)', [
   ['Positive Affect'],
   ['Negative Affect'],
