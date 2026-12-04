@@ -1302,6 +1302,12 @@ export const STRUCTURAL_MIGRATIONS_BY_VERSION = {
     ...addEach([...METAPHYSICS, 'Space'], ['Paradox of Place']),
     ...addEach([...EPISTEMOLOGY, 'Sources of Knowledge', 'Perception'], ['Millet Seed Paradox']),
   ],
+  40: [
+    // America (1789 - 1945), home of the American Civil War, joins the Late
+    // Modern Period; its subtree and the new child of the Algerian War of
+    // Independence appear when those nodes are expanded.
+    ...addEach(['Late Modern Period (1789 - 1945)'], ['America (1789 - 1945)']),
+  ],
 }
 
 // Each entry rewrites a stored summary on a node with `label` only while it
