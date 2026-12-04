@@ -151,3 +151,21 @@ test('an admin save after reloading the newest global map goes through', async (
     assert.equal(res.status, 200);
   });
 });
+
+test('the public map leaves out the whole Personal branch, flagged or not', async () => {
+  const nodes = [
+    { id: 1, label: 'Everything', parentId: null },
+    { id: 2, label: 'Sciences', parentId: 1 },
+    { id: 3, label: 'Personal', parentId: 1 },
+    { id: 4, label: 'Ethics/Moral Philosophy', parentId: 3, isCustom: true, isPersonal: true },
+    { id: 5, label: 'Normative Ethics', parentId: 4 },
+    { id: 6, label: 'Virtue Ethics', parentId: 5, notes: [{ text: 'private' }] },
+    { id: 7, label: 'Orphan', parentId: 99 },
+  ];
+  rows = [{ id: 1, user_id: 7, email: 'a@admin', nodes: JSON.stringify(nodes), version: 't1' }];
+  await withServer(async (url) => {
+    const data = await load(`${url}/global`);
+    assert.deepEqual(data.nodes.map((n) => n.id), [1, 2, 7]);
+  });
+  assert.deepEqual(router.splitPersonal(nodes).personalNodes.map((n) => n.id), [3, 4, 5, 6]);
+});
