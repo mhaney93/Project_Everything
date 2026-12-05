@@ -2673,13 +2673,13 @@ test('production map 7 keeps one copy of each duplicated node', () => {
   const childrenOf = (id) => nodes.filter((n) => n.parentId === id).map((n) => n.id).sort((a, b) => a - b)
 
   for (const id of DEDUPE_REMOVED) assert.equal(node(id), undefined, byId.get(id).label)
-  // The only new nodes are built-in ones migrations 34, 36, 40 and 42 add
+  // The only new nodes are built-in ones migrations 34, 36, 40, 42 and 43 add
   // under Philosophy, Computer Science, Mathematics, the Late Modern Period,
-  // the Post-World War II Era and Alternate Theories, each where the taxonomy
-  // lists it.
+  // the Post-World War II Era, Alternate Theories and Agriculture, each where
+  // the taxonomy lists it.
   const added = nodes.filter((n) => !byId.has(n.id))
   for (const n of added) {
-    assert.ok(/ > (Philosophy|Computer Science|Mathematics|Late Modern Period \(1789 - 1945\)|Post-World War II Era \(1945 - 1947\)|Alternate Theories) > /.test(pathOf(nodes, n)), pathOf(nodes, n))
+    assert.ok(/ > (Philosophy|Computer Science|Mathematics|Late Modern Period \(1789 - 1945\)|Post-World War II Era \(1945 - 1947\)|Alternate Theories|Agriculture) > /.test(pathOf(nodes, n)), pathOf(nodes, n))
     assert.ok(TOPIC_SUBDIVISIONS[nodes.find((p) => p.id === n.parentId).label].includes(n.label), pathOf(nodes, n))
   }
   assert.equal(nodes.length - added.length, before.length - DEDUPE_REMOVED.length)
@@ -4358,4 +4358,61 @@ test('a custom node the owner put under Alternate Theories keeps it from gaining
   const before = alternateTheoriesMap([['My Own Theory', [], { isCustom: true }]])
   const { nodes } = normalize(before, appSummary)
   assert.equal(nodes.some((n) => n.label === 'Mossad Killed Kennedy'), false)
+})
+
+// Migration 43: Food Forestry under Agriculture, from the owner's food
+// forestry notes. Agroforestry and soil organic matter are each listed in two
+// places in the branch.
+const FOOD_FOREST_CROSS_LINKS = { Agroforestry: ['Foothills', 'Valleys'], 'Increase Soil Organic Matter': ['Problems with Sand', 'Problems with Clay'] }
+
+test('the Food Forestry branch is one tree under Agriculture with a summary on every node', () => {
+  const parentsOf = (label) => Object.keys(TOPIC_SUBDIVISIONS).filter((k) => TOPIC_SUBDIVISIONS[k].includes(label))
+  const labels = new Set()
+  const walk = (label) => {
+    labels.add(label)
+    for (const child of TOPIC_SUBDIVISIONS[label] || []) walk(child)
+  }
+  walk('Food Forestry')
+  assert.deepEqual([...TOPIC_SUBDIVISIONS['Agriculture']], ['Food Forestry'])
+  assert.ok(labels.size > 100)
+  for (const label of labels) {
+    assert.ok(appSummary(label), label)
+    assert.ok((TOPIC_SUBDIVISIONS[label] || []).length <= 6, label)
+    assert.deepEqual(parentsOf(label), FOOD_FOREST_CROSS_LINKS[label] || [label === 'Food Forestry' ? 'Agriculture' : parentsOf(label)[0]], label)
+  }
+  for (const { add, under } of STRUCTURAL_MIGRATIONS_BY_VERSION[43]) assert.ok(TOPIC_SUBDIVISIONS[under.at(-1)].includes(add), add)
+})
+
+// The live admin map (2026-12-04): Agriculture stored hidden and empty, and the
+// owner's own Food Forest node under Personal.
+const agricultureMap = (agricultureChildren = []) => buildMap(['Everything', [
+  ['Sciences', [['Applied Sciences', [['Agriculture', agricultureChildren, { hidden: true }], ['Engineering', [], { hidden: true }]]]]],
+  ['Personal', [['Wealth', [['Businesses', [['Food Forest', [], { isCustom: true, isPersonal: true, hidden: true, summary: 'My link.' }]], { isCustom: true, isPersonal: true }]], { isCustom: true, isPersonal: true }]], { isCustom: true }],
+]])
+
+test('a map saved before Food Forestry stores it once under Agriculture and leaves the Personal Food Forest alone', () => {
+  const before = agricultureMap()
+  const { nodes, changed } = normalize(before, appSummary)
+  assert.equal(changed, true)
+  const agriculture = nodes.find((n) => n.label === 'Agriculture')
+  const forestry = nodes.filter((n) => n.label === 'Food Forestry')
+  assert.equal(forestry.length, 1)
+  assert.equal(forestry[0].parentId, agriculture.id)
+  assert.equal(forestry[0].hidden, true)
+  for (const n of before.filter((m) => m.isPersonal)) assert.deepEqual(nodes.find((m) => m.id === n.id), n)
+  assert.equal(nodes.filter((n) => n.parentId === before.find((m) => m.label === 'Food Forest').id).length, 0)
+  assert.deepEqual(orphansOf(nodes), [])
+  assert.equal(normalize(nodes, appSummary).changed, false)
+})
+
+test('an Agriculture already holding Food Forestry or the owner\'s own node gets no added copy', () => {
+  for (const existing of [
+    ['Food Forestry', [], { hidden: true }],
+    ['Food Forestry', [['My Plot', [], { isCustom: true }]]],
+  ]) {
+    const { nodes } = normalize(agricultureMap([existing]), appSummary)
+    assert.equal(nodes.filter((n) => n.label === 'Food Forestry').length, 1)
+  }
+  const { nodes } = normalize(agricultureMap([['My Own Farm Notes', [], { isCustom: true }]]), appSummary)
+  assert.equal(nodes.some((n) => n.label === 'Food Forestry'), false)
 })
