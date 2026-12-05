@@ -1328,6 +1328,13 @@ export const STRUCTURAL_MIGRATIONS_BY_VERSION = {
     ...addEach(['Contemporary Period (1945 - present)', 'Post-World War II Era (1945 - 1947)'], ['Strategic Services Unit (1945 - 1946)', 'Central Intelligence Group (1946 - 1947)']),
     ...addEach(['America during the Cold War Era (1947 - 1991)', "American Concerns over Israel's Nuclear Program (1960 - 1991)"], ['NUMEC Affair (1965)']),
   ],
+  43: [
+    // Food Forestry joins Agriculture, which had no built-in children and is
+    // stored empty, so it is added even with nothing stored under it; its
+    // subtree appears when it is expanded. The owner's own Food Forest node
+    // under Personal is never touched.
+    ...addEachToEveryCopy(['Applied Sciences', 'Agriculture'], ['Food Forestry']),
+  ],
 }
 
 // Each entry rewrites a stored summary on a node with `label` only while it
