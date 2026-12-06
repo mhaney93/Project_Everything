@@ -4416,3 +4416,21 @@ test('an Agriculture already holding Food Forestry or the owner\'s own node gets
   const { nodes } = normalize(agricultureMap([['My Own Farm Notes', [], { isCustom: true }]]), appSummary)
   assert.equal(nodes.some((n) => n.label === 'Food Forestry'), false)
 })
+
+// Migration 44: the Music Theory branch gains what The Science of Music teaches.
+test('migration 44 adds the new Music Theory nodes under stored parents, and every one has a summary', () => {
+  for (const { add, under } of STRUCTURAL_MIGRATIONS_BY_VERSION[44]) {
+    assert.ok(TOPIC_SUBDIVISIONS[under.at(-1)].includes(add), add)
+    assert.ok(appSummary(add), add)
+  }
+  assert.ok(appSummary('Swing/Shuffle'))
+  assert.ok(TOPIC_SUBDIVISIONS['Scale 9th Chords'].includes('Dominant 9th (Scale)'))
+  for (const { label, to } of SUMMARY_MIGRATIONS_BY_VERSION[44]) assert.equal(appSummary(label), to, label)
+
+  const before = buildMap(['Everything', [['Humanities', [['Arts', [['Music', [['Music Theory', [builtIn('Musical Alphabet'), builtIn('Rhythm')]]]]]]]]]])
+  const { nodes, changed } = normalize(before, appSummary)
+  assert.equal(changed, true)
+  const theory = nodes.find((n) => n.label === 'Music Theory')
+  assert.ok(nodes.some((n) => n.label === 'Notation' && n.parentId === theory.id))
+  assert.equal(normalize(nodes, appSummary).changed, false)
+})

@@ -1335,6 +1335,19 @@ export const STRUCTURAL_MIGRATIONS_BY_VERSION = {
     // under Personal is never touched.
     ...addEachToEveryCopy(['Applied Sciences', 'Agriculture'], ['Food Forestry']),
   ],
+  44: [
+    // The Music Theory branch fills in what The Science of Music (Van Wert,
+    // 2024) teaches: naming chords, the every-chord lookup, the Murder
+    // Investigation method, time signatures, notation, scale-building rules
+    // and the fifth major-scale 9th chord. Each is added under a stored copy
+    // of its parent; Swing/Shuffle appears when Time Signatures is expanded.
+    ...addEach(['Music', 'Music Theory'], ['Notation']),
+    ...addEach(['Diatonic Scale (7 notes)', 'Major Scale'], ['Scale-Building Rules']),
+    ...addEach(['Major Scale', 'Scale 9th Chords'], ['Dominant 9th (Scale)']),
+    ...addEach(['Music Theory', 'Chords/Chord Progressions'], ['Naming Chords', 'Every Chord in Music']),
+    ...addEach(['Chords/Chord Progressions', 'Chord Progressions'], ['Murder Investigation Method']),
+    ...addEach(['Music Theory', 'Rhythm'], ['Time Signatures']),
+  ],
 }
 
 // Each entry rewrites a stored summary on a node with `label` only while it
@@ -1444,6 +1457,158 @@ export const SUMMARY_MIGRATIONS_BY_VERSION = {
       label: 'Slavoj Žižek (1949-present)',
       from: 'Applies Lacanian psychoanalysis, Hegelian philosophy, and Marxist critique to analyze contemporary culture and ideology, revealing underlying contradictions.',
       to: 'Because we enter the Symbolic order of language, the subject is split, haunted by a constitutive lack and the unsayable Real. Society is split too, by antagonism, and ultimately class struggle. To cover these gaps, fantasy and ideology sublimate ordinary things into sublime objects, objet petit a, raised to the dignity of the Thing, or into scapegoats blamed for stealing our wholeness. Desire is the desire of the Other, and it desires its own continuation, so we enjoy the endless chase, a painful jouissance that gets bound up in our symptoms. Through fetishistic disavowal, "I know very well, but all the same", cynical irony becomes the alibi for going along with it, since belief lives in our rituals, not our heads. Liberation isn\'t filling the hole but traversing the fantasy: accepting that the Big Other doesn\'t exist and the lack is permanent.',
+    },
+  ],
+  44: [
+    {
+      label: 'Music Theory',
+      from: 'The study of musical structure, harmony, melody, rhythm, and the principles of composition.',
+      to: 'The study of musical structure, harmony, melody, rhythm, and the principles of composition. The book-style map: notes are letters, chords are words, and scales are sentences. Notes lead to scales, intervals, the major scale and chords, then melody, tonal center, mode and rhythm.',
+    },
+    {
+      label: 'Scales',
+      from: 'A set of notes serving as the skeletal structure from which melodies and chords are extracted; built using universal intervals and named for their first note.',
+      to: 'A set of notes serving as the skeletal structure from which melodies and chords are extracted; built using universal intervals and named for their first note. Every real scale is the major scale or a one-note change to it; a set with three adjacent half steps is a scale plus passing tones, not a scale.',
+    },
+    {
+      label: 'Major Scale',
+      from: 'The fundamental scale for each starting note; all other scales are named by how they differ from it.',
+      to: 'The fundamental scale for each starting note; all other scales are named by how they differ from it. There is no separate minor scale: it is the Aeolian mode of the major scale. The key is just the major scale\'s root. Everything is a whole step except 3 to 4 and 7 to 8.',
+    },
+    {
+      label: 'Scale 9th Chords',
+      from: 'The four 9th chord types available from the Major Scale: Major 9th, Minor 9th, Minor 7b9, and Half Dim b9.',
+      to: 'The five 9th chord types available from the Major Scale: Major 9th, Minor 9th, Minor 7b9, Dominant 9th, and Half Dim b9.',
+    },
+    {
+      label: 'Augmented Major Scale',
+      from: 'A Major Scale with a raised 5th (#5th); sometimes called the Harmonic Minor Scale when the root is arbitrarily moved to the 6th degree.',
+      to: 'A Major Scale with a raised 5th (#5th); sometimes called the Harmonic Minor Scale when the root is arbitrarily moved to the 6th degree. Harmonizing it: any chord that contains the altered note changes quality, which is why it adds a diminished 7th (the other tables are in the book, pp. 139–142).',
+    },
+    {
+      label: 'Melodic Minor Scale',
+      from: 'A Major Scale with a lowered 3rd (b3rd).',
+      to: 'A Major Scale with a lowered 3rd (b3rd). Any chord containing the altered note changes quality. A minor iv usually means melodic minor on the iv (= Mixolydian b6), as in Creep, Layla and Buddy Holly.',
+    },
+    {
+      label: 'Harmonic Major Scale',
+      from: 'A Major Scale with a lowered 6th (b6th).',
+      to: 'A Major Scale with a lowered 6th (b6th). Any chord containing the altered note changes quality. It is rare because a minor iv is usually heard as melodic minor on the iv instead.',
+    },
+    {
+      label: 'Pentatonic Scale',
+      from: 'A Major Scale without the 4th or 7th; also the Major Scale of the 4th without its 1st and 4th, or the Major Scale of the 5th without its 3rd and 7th.',
+      to: 'A Major Scale without the 4th or 7th; also the Major Scale of the 4th without its 1st and 4th, or the Major Scale of the 5th without its 3rd and 7th. The minor pentatonic is the same note set as the major pentatonic; the blues scale is the pentatonic plus a passing tone. Diminished and whole-tone "scales" are just chords repeated (two dim7s a half step apart; two augmented triads a whole step apart), so they are events, not scales.',
+    },
+    {
+      label: 'Chord Shorthand',
+      from: 'Capitalized Roman numeral = major; lowercase = minor; ° = diminished; Xm or X_ = minor; X+ = augmented; X/Y = X chord with Y bass note; V/X = the dominant of X (secondary dominant); V/V/X = the dominant of the dominant of X.',
+      to: 'Capitalized Roman numeral = major; lowercase = minor; ° = diminished; Xm or X_ = minor; X+ = augmented; X/Y = X chord with Y bass note; V/X = the dominant of X (secondary dominant); V/V/X = the dominant of the dominant of X. Numerals always count from the I of the major scale, not the tonal center: Creep is I III IV iv, and a borrowed chord is written bII7. Δ = maj7 and ø = m7b5.',
+    },
+    {
+      label: 'Minor 7b5/Half Diminished',
+      from: 'R – b3 – b5 – b7',
+      to: 'R – b3 – b5 – b7. V7 can replace it (Bm7b5 ≈ G7).',
+    },
+    {
+      label: 'Diminished 7/dim7',
+      from: 'R – b3 – b5 – bb7',
+      to: 'R – b3 – b5 – bb7 (bb7 = 6). Symmetrical: any of its notes can be the root, and it resolves up a half step. It comes from the augmented major scale, usually leads to vi, and III can substitute for it.',
+    },
+    {
+      label: 'Chord Progressions',
+      from: 'Sequences of chords that create musical movement and structure.',
+      to: 'Sequences of chords that create musical movement and structure. Pull comes from root motion by a 4th/5th plus half-step voice motion; G7 pulls harder than G because of its b7. Any equally tense chord can replace the V (Db add b9 → C; the tritone sub is just a half step above the target), and chords sharing most notes can be swapped (Cm ↔ Eb, the backdoor ii-V). Approach the next chord by half step (G → G#aug → C). Reharmonize a melody by choosing chords that contain the melody note.',
+    },
+    {
+      label: 'The Overtone Series',
+      from: 'Certain notes sound better together than others based on how they align with a note\'s natural overtones; lower notes have more audible overtones.',
+      to: 'Certain notes sound better together than others based on how they align with a note\'s natural overtones; lower notes have more audible overtones. The brain collapses overtones into one fundamental, and timbre is the relative loudness of the overtones. The series starts with octaves, 5ths and major 3rds, so the 5th reinforces the root; low clusters (C + C#) sound muddy, which is why bass parts are single notes and a piano left hand plays octaves and 5ths. Equal temperament cannot match the series (barbershop singers flatten the b7).',
+    },
+    {
+      label: 'Tension',
+      from: 'The feeling of unmet expectation in music, resolved when that expectation is met; approximately 25% tension across melodic contour, scale, and rhythm is ideal.',
+      to: 'The feeling of unmet expectation in music, resolved when that expectation is met; approximately 25% tension across melodic contour, scale, and rhythm is ideal. The V spot is simply where to put tension (outside notes, odd rhythm), so you do not need to learn V-chord licks.',
+    },
+    {
+      label: 'Dominant Chord (Tension)',
+      from: 'The V chord in every key creates maximum tension that resolves by returning to the I; adding intervals (V7, V9, V11, V13) increases tension further.',
+      to: 'The V chord in every key creates maximum tension that resolves by returning to the I; adding intervals (V7, V9, V11, V13) increases tension further. The diminished triad works as a rootless V7, and V7 can replace the vii m7b5 (Bm7b5 ≈ G7).',
+    },
+    {
+      label: 'Melody',
+      from: 'A musical entity moving simultaneously with chords using notes from the current progression; tends to follow a linear half-step path within a scale and, after leaping, returns in the opposite direction (melodic contour/gravity).',
+      to: 'A musical entity moving simultaneously with chords using notes from the current progression; tends to follow a linear half-step path within a scale and, after leaping, returns in the opposite direction (melodic contour/gravity). Chord tones go on strong beats, other scale tones on weak beats, and chromatic notes on the weakest subdivisions. A leap larger than a 3rd usually turns back; reversing the contour gives the new direction weight. Exercise: write the melody, then the bass, then fill in the chords.',
+    },
+    {
+      label: 'Basslines',
+      from: 'The lowest notes in chords experienced as a melody, with a progression potentially different from the overall chord progression.',
+      to: 'The lowest notes in chords experienced as a melody, with a progression potentially different from the overall chord progression. Bass shapes the tonal center and feel more than anything except rhythm; a half-step descending bass under changing chords (Hotel California) is a classic. Compose melody and bass first, then the chords. The bass locks to the kick and lays off the snare. Leave out the key\'s root note and listeners fill it in.',
+    },
+    {
+      label: 'Less is More/Space',
+      from: 'The principle that silence and restraint are as expressive as the notes themselves.',
+      to: 'The principle that silence and restraint are as expressive as the notes themselves. Fewer harmony notes give the melody more room and make a louder, cleaner mix; leave space for the snare. Hold back the note that defines the key (F vs F#) until the chorus, since the pentatonic\'s ambiguity lets listeners fill the gap. Hit songs have fewer parts.',
+    },
+    {
+      label: 'Cycle of Fourths',
+      from: 'A circular arrangement of the 12 keys where each key is a perfect fourth above the previous.',
+      to: 'A circular arrangement of the 12 keys where each key is a perfect fourth above the previous. Mostly useless in practice: it only covers major-scale moves by a 4th/5th, while real key changes alter one or two notes in any direction. Guitar trick: the same fret on the E, A and D strings shows the neighbouring major scales, the I/IV/V chords and which major scales contain a chord; minor chords are 3 frets down.',
+    },
+    {
+      label: 'Tonal Center',
+      from: 'The main note everything else is compared to in a piece — the note that most resolves tension.',
+      to: 'The main note everything else is compared to in a piece — the note that most resolves tension. A fifth factor is historical expectation: in a 12-bar blues the I stays home even when every chord changes scale. When the center is ambiguous, ears default to Ionian or Aeolian, and a tie can alternate (Sweet Home Alabama: D vs G). The tonal center is what sets the mode.',
+    },
+    {
+      label: 'Mode',
+      from: 'How our brains experience the tonal center — a specific character or feeling created by which degree of the major scale is treated as home.',
+      to: 'How our brains experience the tonal center — a specific character or feeling created by which degree of the major scale is treated as home. The bassline and chords set the mode; melody, starting note and fretboard position barely affect it. Modes are not separate scales: a mode of an altered scale is named "Phrygian of Augmented Major", not "Phrygian Dominant". To hear a mode, judge the 3rd first, then the 6th/7th, then the special note (Lydian #4, Mixolydian b7, Dorian major 6). Modes are not up to interpretation, and you cannot play a mode on top of a backing track.',
+    },
+    {
+      label: 'Ionian (1)',
+      from: 'The major scale itself; bright and resolved.',
+      to: 'The major scale itself; bright and resolved. 1 2 3 4 5 6 7. Demo: C – F – G – F = C Ionian.',
+    },
+    {
+      label: 'Dorian (2)',
+      from: 'A minor mode with a raised 6th; used widely in jazz and folk.',
+      to: 'A minor mode with a major 6th (minor 3rd plus major 6th). 1 2 b3 4 5 6 b7. Demo: Dm7 – G7 = D Dorian.',
+    },
+    {
+      label: 'Phrygian (3)',
+      from: 'A dark minor mode with a lowered 2nd; common in flamenco and metal.',
+      to: 'A minor mode with a lowered 2nd. 1 b2 b3 4 5 b6 b7. Demo: Em – F – Em – Dm = E Phrygian.',
+    },
+    {
+      label: 'Lydian (4)',
+      from: 'A major mode with a raised 4th; dreamy and floating in quality.',
+      to: 'A major mode with a raised 4th (major 3rd plus augmented 4th). 1 2 3 #4 5 6 7. Demo: Fadd9add#11 – G/F = F Lydian.',
+    },
+    {
+      label: 'Mixolydian (5)',
+      from: 'A major mode with a lowered 7th; common in rock and blues.',
+      to: 'A major mode with a lowered 7th (major 3rd plus minor 7th). 1 2 3 4 5 6 b7. Demo: G – F – C = G Mixolydian.',
+    },
+    {
+      label: 'Aeolian (6)',
+      from: 'The natural minor scale; melancholic and common across many styles.',
+      to: 'The natural minor scale: the minor scale is just the Aeolian mode of the major scale. 1 2 b3 4 5 b6 b7. Demo: Am – G – F – G = A Aeolian.',
+    },
+    {
+      label: 'Locrian (7)',
+      from: 'A diminished mode with lowered 2nd and 5th; highly unstable and rarely used as a tonal center.',
+      to: 'A diminished mode with lowered 2nd and 5th. 1 b2 b3 4 b5 b6 b7. Demo: Bm7b5 – Am = B Locrian.',
+    },
+    {
+      label: 'Secondary Dominant Chords',
+      from: 'Between chord X and chord Y, inserting the dominant of Y creates tension that resolves with Y\'s arrival.',
+      to: 'Between chord X and chord Y, inserting the dominant of Y creates tension that resolves with Y\'s arrival. Written V/iii; chains such as A7 – D7 – G are V/V/I. In blues, each 7th chord is the V of its own major scale. Example: C – E7 – Am – C7 – F – D7 – G7.',
+    },
+    {
+      label: 'Rhythm',
+      from: 'What we sense as an underlying pattern or loop within which we experience strong (more important) and weak beats.',
+      to: 'What we sense as an underlying pattern or loop within which we experience strong (more important) and weak beats. Pitch is itself rhythm (frequency). Displacing the same melody by a 16th or a triplet changes its meaning and tension. Rhythm is the most important element: rhythm is the drawing, notes are the colour.',
     },
   ],
 }
