@@ -1335,6 +1335,18 @@ export const STRUCTURAL_MIGRATIONS_BY_VERSION = {
     // under Personal is never touched.
     ...addEachToEveryCopy(['Applied Sciences', 'Agriculture'], ['Food Forestry']),
   ],
+  45: [
+    // Melissus's named ideas, stored directly like migration 38's, and
+    // cross-listed under their Philosophy categories like migration 34's.
+    ...addEachToEveryCopy([...PRE_SOCRATIC, 'Italian School (6th c BC - 5th c BC)', 'Eleatic School (5th c BC)', 'Melissus of Samos (~440 BC)'], [
+      "Melissus's Infinite One",
+      "Melissus's Argument Against the Void",
+      "Melissus's Argument Against the Senses",
+    ]),
+    ...addEach([...ONTOLOGY, 'The Problem of the One and the Many', 'Monism'], ["Melissus's Infinite One"]),
+    ...addEach([...METAPHYSICS, 'Space'], ["Melissus's Argument Against the Void"]),
+    ...addEach([...EPISTEMOLOGY, 'Sources of Knowledge', 'Perception'], ["Melissus's Argument Against the Senses"]),
+  ],
   44: [
     // The Music Theory branch fills in what The Science of Music (Van Wert,
     // 2024) teaches: naming chords, the every-chord lookup, the Murder
