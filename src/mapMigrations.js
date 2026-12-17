@@ -1335,6 +1335,20 @@ export const STRUCTURAL_MIGRATIONS_BY_VERSION = {
     // under Personal is never touched.
     ...addEachToEveryCopy(['Applied Sciences', 'Agriculture'], ['Food Forestry']),
   ],
+  46: [
+    // Anaxagoras's named ideas, grouped like migration 39's, and cross-listed
+    // under their Philosophy categories like migration 34's.
+    ...groupNamedIdeas([...PRE_SOCRATIC, 'Pluralists (5th c BC)', 'Anaxagoras of Clazomenae (500 BC - 428 BC)'], [
+      ['Stuffs and Mixture|anaxagoras', ['Homoeomeries', 'Infinite Divisibility', 'No Becoming', 'Predominance', 'Universal Mixture']],
+      ['Mind and Appearance|anaxagoras', ['Nous|anaxagoras', 'Opsis Adelon']],
+    ]),
+    ...addEach([...ONTOLOGY, 'The Problem of the One and the Many'], ['Homoeomeries', 'Universal Mixture']),
+    ...addEach([...ONTOLOGY, 'Process and Change'], ['No Becoming']),
+    ...addEach([...ONTOLOGY, 'Existence vs. Essence', 'Essence'], ['Predominance']),
+    ...addEach([...METAPHYSICS, 'Space'], ['Infinite Divisibility']),
+    ...addEach([...PHILOSOPHY_OF_MIND, 'The Mind-Body Problem'], ['Nous|anaxagoras']),
+    ...addEach([...EPISTEMOLOGY, 'Sources of Knowledge', 'Perception'], ['Opsis Adelon']),
+  ],
   45: [
     // Melissus's named ideas, stored directly like migration 38's, and
     // cross-listed under their Philosophy categories like migration 34's.
