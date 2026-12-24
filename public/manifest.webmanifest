@@ -1,0 +1,22 @@
+{
+  "name": "Project Everything",
+  "short_name": "Everything",
+  "description": "A mind map of everything.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#eef5ff",
+  "background_color": "#eef5ff",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "screenshots": [
+    { "src": "/screenshots/phone-map.png", "sizes": "618x1373", "type": "image/png", "form_factor": "narrow", "label": "Browse the map of everything" },
+    { "src": "/screenshots/phone-search.png", "sizes": "618x1373", "type": "image/png", "form_factor": "narrow", "label": "Search for any idea" }
+  ]
+}

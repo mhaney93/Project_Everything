@@ -1953,7 +1953,7 @@ input.node-label-edit {
   /* Top navigation under search bar, side by side on one row */
   .top-left {
     display: flex;
-    flex: 1 1 0;
+    flex: 1 1 auto;
     gap: 0.5rem !important;
     flex-wrap: wrap;
     align-self: flex-start;
@@ -1965,9 +1965,14 @@ input.node-label-edit {
     justify-content: flex-start;
   }
 
+  /* Logged out there is no Add Child / Add Sibling, so give the row to the right group. */
+  .top-left:empty {
+    display: none;
+  }
+
   .top-right {
     display: flex;
-    flex: 1 1 0;
+    flex: 1 1 auto;
     gap: 0.5rem !important;
     flex-wrap: wrap;
     align-self: flex-start;
@@ -2010,8 +2015,9 @@ input.node-label-edit {
     font-size: 0.9rem;
   }
 
-  /* Settings tooltip - better mobile positioning */
-  .settings-tooltip {
+  /* Settings tooltip - bottom sheet on mobile. The doubled class outranks the
+     generic .tooltip rules below, which otherwise pushed it half off screen. */
+  .tooltip.settings-tooltip {
     position: fixed;
     top: auto;
     bottom: 0;
@@ -2020,10 +2026,25 @@ input.node-label-edit {
     transform: none;
     margin: 0;
     border-radius: 16px 16px 0 0;
+    min-width: 0;
     max-width: none;
     max-height: 70vh;
     overflow-y: auto;
     padding: 1.5rem;
+    padding-bottom: max(1.5rem, env(safe-area-inset-bottom));
+  }
+
+  /* Profile / sign-in panel - drop down from the Profile button, anchored to its
+     right edge so it stays on screen (it sits at the right edge of the header). */
+  .tooltip.profile-tooltip {
+    left: auto;
+    right: 0;
+    transform: none;
+    min-width: 0;
+    width: min(320px, calc(100vw - 1.5rem));
+    max-width: none;
+    max-height: calc(100vh - var(--header-height) - 1rem);
+    overflow-y: auto;
   }
 
   .tooltip {
@@ -2073,6 +2094,10 @@ input.node-label-edit {
 
   .node-card.node-selected {
     transform: scale(1.05);
+  }
+
+  .delete-node-button {
+    min-height: 44px;
   }
 
   /* Expand dots - larger touch area */
@@ -2192,6 +2217,15 @@ input.node-label-edit {
 @media (max-width: 480px) {
   .app-header {
     padding: 0.5rem 0.75rem;
+    column-gap: 0.4rem;
+  }
+
+  /* Keep Add Child / Add Sibling and Help / Settings / Profile on one row on a phone */
+  .top-left,
+  .top-right,
+  .top-left .top-button-group,
+  .top-right .top-button-group {
+    gap: 0.35rem !important;
   }
 
   .title-block h1 {
@@ -2210,8 +2244,8 @@ input.node-label-edit {
 
   .top-link {
     font-size: 0.78rem;
-    padding: 0.4rem 0.65rem;
-    min-height: 38px;
+    padding: 0.4rem 0.55rem;
+    min-height: 40px;
   }
 
   .search-input {
