@@ -8,7 +8,8 @@ import { applyLabelMigrations, applyNodeEdits, applyStructuralMigrations, applyS
 // TOPIC_SUBDIVISIONS and generateSummary's summaries live inside the App
 // component, so evaluate the object literals from the source.
 const loadAppObject = (declaration, indent) => {
-  const source = readFileSync(new URL('./App.jsx', import.meta.url), 'utf8')
+  // Normalise line endings so the search below also works on a CRLF (Windows) checkout.
+  const source = readFileSync(new URL('./App.jsx', import.meta.url), 'utf8').replace(/\r\n/g, '\n')
   const start = source.indexOf('{', source.indexOf(declaration))
   const close = `\n${indent}}\n`
   const end = source.indexOf(close, start)
@@ -3689,7 +3690,8 @@ test('a map saved before Diogenes\'s named ideas stores all 3 under him on load,
 
 // Migration 32: History of Philosophy siblings oldest to newest.
 const ORDERED_CHILDREN_PARENTS = (() => {
-  const source = readFileSync(new URL('./App.jsx', import.meta.url), 'utf8')
+  // Normalise line endings so the search below also works on a CRLF (Windows) checkout.
+  const source = readFileSync(new URL('./App.jsx', import.meta.url), 'utf8').replace(/\r\n/g, '\n')
   const start = source.indexOf('[', source.indexOf('const ORDERED_CHILDREN_PARENTS = new Set('))
   return new Set(vm.runInNewContext(source.slice(start, source.indexOf('\n])', start) + 2)))
 })()
